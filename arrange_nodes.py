@@ -53,7 +53,7 @@ LOOSE_PER_ROW = 10
 LOOSE_GAP = 10
 LOOSE_COLUMN_GAP = 20
 LOOSE_ROW_GAP = 40
-LOOSE_GROUPS = (("Inputs", 0x5D6B80FF, True), ("Trash", 0x4D4D4DFF, False))
+LOOSE_GROUPS = (("Inputs", 0x5D6B80FF, True), ("Unused", 0x4D4D4DFF, False))
 LINK_FLAGS = nuke.INPUTS | nuke.HIDDEN_INPUTS | nuke.EXPRESSIONS | nuke.LINKINPUTS
 
 size_cache = {}
