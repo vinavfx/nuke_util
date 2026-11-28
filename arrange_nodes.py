@@ -9,6 +9,8 @@ import re
 
 import nuke  # type: ignore
 
+from .node_size import measure_node
+
 BACKDROP_CLASS = "BackdropNode"
 VIEWER_CLASS = "Viewer"
 EXCLUDED_CLASSES = ("Dot", BACKDROP_CLASS, "StickyNote", VIEWER_CLASS, "Root")
@@ -411,15 +413,6 @@ def node_size(key):
     if key not in size_cache:
         size_cache[key] = measure_node(key)
     return size_cache[key]
-
-
-def measure_node(node):
-    width, height = node.screenWidth(), node.screenHeight()
-    if width > 0 and height > 0:
-        return width, height
-    if node.Class() == "Dot":
-        return DOT_SIZE
-    return DEFAULT_NODE_SIZE
 
 
 def mask_input_index(node):
