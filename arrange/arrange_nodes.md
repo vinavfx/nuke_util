@@ -31,7 +31,7 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
 - Registrar sus miembros antes de mover nodos. Después ajustar cada backdrop al mayor conjunto próximo de miembros originales; eliminarlo si
   quedan menos de dos. Distancia de agrupación: 150 px.
 - Respetar los anidados y apartar nodos ajenos cuando sea posible, desplazando sectores (unidos por enlaces visibles o virtuales) sin romper
-  las alineaciones.
+  las alineaciones. Si los desplazamientos no convergen, descartarlos.
 - Unificar etiquetas al formato de la skill `workflow-to-gizmo` (título `size=4` y descripción opcional `size=1` en cursiva, Bitstream Vera
   Sans), fuente 20, margen interior de 40 px más una línea de cabecera por línea de etiqueta y separación exterior de 30 px.
 
@@ -40,7 +40,7 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
 - Mantener juntos los gizmos ComfyUI y sus Reads relacionados mediante enlaces virtuales, sin modificar conexiones reales ni crear ciclos.
 - Colocar Backups y Restored a la derecha: máximo diez por fila, 100 px en horizontal y alto del Read más 20 px en vertical.
 - Anclar cada StickyNote al nodo más cercano antes de ordenar y recolocarla junto a él, conservando su lado. Nunca debe quedar sobre un
-  nodo; en lo posible, el ancla sigue siendo el nodo más cercano y la nota no tapa conexiones.
+  nodo; en lo posible no tapa conexiones y, después, su ancla sigue siendo el nodo más cercano.
 - Relacionar Write y Read por archivo, normalizando secuencias. Admitir Writes del primer nivel interior de Groups y gizmos.
 - Agrupar cadenas aisladas de hasta tres nodos: Inputs para Reads unidos por input 0; Unused para otras cadenas con una sola entrada
   conectada por nodo, en cualquier índice. Excluir relaciones externas por conexiones, expresiones o Link_Knob y los Reads relacionados.
@@ -48,8 +48,9 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
   vertical de la salida y nombre. Situarlo debajo de los demás árboles.
 - Colocar Inputs y Unused justo encima del principal, alineando el borde izquierdo del conjunto con el del árbol. Reservar el ancho de ambos
   backdrops y situar los árboles secundarios a su derecha, con sus salidas en una misma línea junto a la base de los backdrops. No usar las
-  filas adicionales de Backups y Restored para alinear las salidas. Máximo diez cadenas por fila; 20 px entre columnas, 10 px entre nodos y
-  40 px entre filas. Las cadenas mayores permanecen como workflows independientes.
+  filas adicionales de Backups y Restored para alinear las salidas. Subir Inputs y Unused si se solapan con backdrops o nodos ordenados.
+  Máximo diez cadenas por fila; 20 px entre columnas, 10 px entre nodos y 40 px entre filas. Las cadenas mayores permanecen como workflows
+  independientes.
 
 ## Casos de ordenado
 

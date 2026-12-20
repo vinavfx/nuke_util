@@ -20,15 +20,26 @@ def resolve_source(node):
     return node
 
 
-def logical_edges(nodes):
+def node_keys(nodes):
+    keys = {}
+    counts = {}
+    for node in nodes:
+        count = counts.get(node.name(), 0) + 1
+        counts[node.name()] = count
+        suffix = "#{}".format(count) if count > 1 else ""
+        keys[node] = node.name() + suffix
+    return keys
+
+
+def logical_edges(nodes, keys):
     edges = set()
     for node in nodes:
         if node.Class() == "Dot":
             continue
         for index in range(node.inputs()):
             source = resolve_source(node.input(index))
-            if source is not None and source.Class() not in IGNORED_CLASSES:
-                edges.add((source.name(), node.name(), index))
+            if source in keys:
+                edges.add((keys[source], keys[node], index))
     return sorted(edges)
 
 
@@ -43,15 +54,15 @@ def backdrop_rect(backdrop):
     return [left, top, right, top + int(backdrop["bdheight"].value())]
 
 
-def visible_links(nodes):
+def visible_links(nodes, keys):
     links = []
     for node in nodes:
         if hides_input(node):
             continue
         for index in range(node.inputs()):
             source = node.input(index)
-            if source is not None and source.Class() not in IGNORED_CLASSES:
-                links.append((source.name(), node.name()))
+            if source in keys:
+                links.append((keys[source], keys[node]))
     return links
 
 
@@ -59,14 +70,15 @@ def snapshot(node_size):
     everything = nuke.allNodes()
     nodes = [node for node in everything if node.Class() not in IGNORED_CLASSES]
     backdrops = [node for node in everything if node.Class() == "BackdropNode"]
+    keys = node_keys(nodes)
     return {
         "nodes": {
-            node.name(): {"class": node.Class(), "rect": node_rect(node, node_size)}
+            keys[node]: {"class": node.Class(), "rect": node_rect(node, node_size)}
             for node in nodes
         },
         "backdrops": {node.name(): backdrop_rect(node) for node in backdrops},
-        "edges": logical_edges(nodes),
-        "links": visible_links(nodes),
+        "edges": logical_edges(nodes, keys),
+        "links": visible_links(nodes, keys),
     }
 
 

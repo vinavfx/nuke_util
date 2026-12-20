@@ -40,9 +40,11 @@ from .model import (
     upstream_nodes,
 )
 from .layout import (
+    rects_overlap,
     solve_layout,
 )
 from .backdrops import (
+    backdrop_bounds,
     fit_backdrop,
     fitted_bounds,
     node_bounds,
@@ -134,12 +136,12 @@ def remove_dots(candidates):
 
 
 def reset_hidden_inputs(nodes):
-    names = set(node.fullName() for node in nodes)
+    members = set(nodes)
     for node in nodes:
         sources = connected_inputs(node)
         if not hides_inputs(node) or not sources:
             continue
-        if all(source.fullName() in names for source in sources):
+        if all(source in members for source in sources):
             node["hide_input"].setValue(False)
 
 
@@ -162,14 +164,15 @@ def arrange_candidates(candidates, select_new_dots=False, replace_viewer=False):
     if not nodes:
         return backdrops + untouched
     placed, anchor, chains, output, principal = arrange(nodes, select_new_dots)
-    loose = set(node.fullName() for chain in chains for node in chain)
+    loose = set(node for chain in chains for node in chain)
     records = [
-        (record[0], [node for node in record[1] if node.fullName() not in loose])
-        + record[2:]
+        (record[0], [node for node in record[1] if node not in loose]) + record[2:]
         for record in records
     ]
     restored = restore_backdrops(records, placed, anchor)
     grouped = place_loose(chains, principal, select_new_dots)
+    obstacles = [backdrop_bounds(backdrop) for backdrop in restored]
+    lift_loose(grouped, obstacles + [node_bounds(node) for node in placed])
     if replace_viewer:
         untouched.append(replace_viewers(viewers, nodes[0].parent(), output))
     place_stickies(sticky_records)
@@ -245,6 +248,32 @@ def place_loose(chains, principal, select):
         left = bounds[2] + BACKDROP_MARGIN * 2 + BACKDROP_PADDING
         grouped += members + [backdrop]
     return grouped
+
+
+def loose_box(grouped):
+    boxes = [
+        backdrop_bounds(node) for node in grouped if node.Class() == BACKDROP_CLASS
+    ]
+    if not boxes:
+        return None
+    return (
+        min(box[0] for box in boxes) - BACKDROP_MARGIN,
+        min(box[1] for box in boxes) - BACKDROP_MARGIN,
+        max(box[2] for box in boxes) + BACKDROP_MARGIN,
+        max(box[3] for box in boxes) + BACKDROP_MARGIN,
+    )
+
+
+def lift_loose(grouped, obstacles):
+    box = loose_box(grouped)
+    while box is not None:
+        tops = [rect[1] for rect in obstacles if rects_overlap(box, rect)]
+        if not tops:
+            return
+        offset = int(min(tops) - box[3])
+        for node in grouped:
+            node.setXYpos(node.xpos(), node.ypos() + offset)
+        box = box[0], box[1] + offset, box[2], box[3] + offset
 
 
 def arrange(nodes, select_new_dots=False):

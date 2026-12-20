@@ -34,10 +34,10 @@ from .layout import (
     rects_overlap,
 )
 
+
 def node_bounds(node):
     width, height = node_size(node)
     return node.xpos(), node.ypos(), node.xpos() + width, node.ypos() + height
-
 
 
 def backdrop_bounds(backdrop):
@@ -46,17 +46,14 @@ def backdrop_bounds(backdrop):
     return left, top, right, top + int(backdrop["bdheight"].value())
 
 
-
 def contains_center(bounds, node):
     left, top, right, bottom = node_bounds(node)
     center_x, center_y = (left + right) / 2.0, (top + bottom) / 2.0
     return bounds[0] <= center_x <= bounds[2] and bounds[1] <= center_y <= bounds[3]
 
 
-
 def area(bounds):
     return (bounds[2] - bounds[0]) * (bounds[3] - bounds[1])
-
 
 
 def encloses(outer, inner):
@@ -65,7 +62,6 @@ def encloses(outer, inner):
         and outer[1] <= inner[1]
         and (inner[2] <= outer[2] and inner[3] <= outer[3])
     )
-
 
 
 def record_backdrops(backdrops, nodes):
@@ -95,12 +91,10 @@ def record_backdrops(backdrops, nodes):
     return records
 
 
-
 def are_close(first, second):
     horizontal = max(first[0] - second[2], second[0] - first[2])
     vertical = max(first[1] - second[3], second[1] - first[3])
     return max(horizontal, vertical) <= BACKDROP_CLUSTER_GAP
-
 
 
 def largest_cluster(nodes):
@@ -123,7 +117,6 @@ def largest_cluster(nodes):
     return [nodes[index] for index in sorted(best)]
 
 
-
 def formatted_label(text):
     if re.search(r"<font[^>]*size={}".format(TITLE_FONT_SIZE), text):
         return text
@@ -138,11 +131,9 @@ def formatted_label(text):
     return title + "\n" + LABEL_FONT.format(DESCRIPTION_FONT_SIZE, description)
 
 
-
 def label_height(backdrop):
     lines = formatted_label(backdrop["label"].value()).count("\n") + 1
     return BACKDROP_FONT_SIZE * lines
-
 
 
 def fitted_bounds(nodes, inner=(), header=BACKDROP_FONT_SIZE):
@@ -155,17 +146,14 @@ def fitted_bounds(nodes, inner=(), header=BACKDROP_FONT_SIZE):
     )
 
 
-
 def overlap_area(first, second):
     width = min(first[2], second[2]) - max(first[0], second[0])
     height = min(first[3], second[3]) - max(first[1], second[1])
     return max(width, 0) * max(height, 0)
 
 
-
 def total_overlap(bounds, placed):
     return sum(overlap_area(bounds, other) for other in placed)
-
 
 
 def without_overlap(nodes, placed, header):
@@ -184,7 +172,6 @@ def without_overlap(nodes, placed, header):
     return []
 
 
-
 def fit_backdrop(backdrop, bounds):
     left, top, right, bottom = bounds
     backdrop.setXYpos(int(left), int(top))
@@ -194,7 +181,6 @@ def fit_backdrop(backdrop, bounds):
     label.setValue(formatted_label(label.value()))
     backdrop["note_font"].setValue(BACKDROP_FONT)
     backdrop["note_font_size"].setValue(BACKDROP_FONT_SIZE)
-
 
 
 def choose_clusters(records):
@@ -216,7 +202,6 @@ def choose_clusters(records):
     return chosen
 
 
-
 def fit_boxes(chosen):
     boxes = {}
     for backdrop, cluster, inner in chosen:
@@ -225,16 +210,14 @@ def fit_boxes(chosen):
     return boxes
 
 
-
 def owned_nodes(chosen):
     owned = {}
     for backdrop, cluster, inner in chosen:
-        names = set(node.fullName() for node in cluster)
+        names = set(cluster)
         for key in inner:
             names.update(owned[key])
         owned[backdrop] = names
     return owned
-
 
 
 def expand(bounds, margin):
@@ -242,11 +225,9 @@ def expand(bounds, margin):
     return left - margin, top - margin, right + margin, bottom + margin
 
 
-
 def content_bounds(box, header):
     left, top, right, bottom = expand(box, -BACKDROP_PADDING)
     return left, top + header, right, bottom
-
 
 
 def push_options(rect, box, content):
@@ -264,13 +245,12 @@ def push_options(rect, box, content):
     return options
 
 
-
 def find_conflict(chosen, boxes, nodes):
     owned = owned_nodes(chosen)
     for backdrop, _, _ in chosen:
         box = boxes[backdrop]
         content = content_bounds(box, label_height(backdrop))
-        free = [node for node in nodes if node.fullName() not in owned[backdrop]]
+        free = [node for node in nodes if node not in owned[backdrop]]
         for node in free:
             rect = node_bounds(node)
             if rects_overlap(rect, expand(box, BACKDROP_MARGIN - 1)):
@@ -283,15 +263,13 @@ def find_conflict(chosen, boxes, nodes):
     return None
 
 
-
 def beyond_cut(nodes, axis, direction, cut):
     beyond = {}
     for node in nodes:
         rect = node_bounds(node)
         if ((rect[axis] + rect[axis + 2]) / 2.0 - cut) * direction > 0:
-            beyond[node.fullName()] = node
+            beyond[node] = node
     return beyond
-
 
 
 def splits_partners(nodes, option):
@@ -301,13 +279,12 @@ def splits_partners(nodes, option):
     return len(pulled) > len(beyond)
 
 
-
 def push_nodes(nodes, conflict, step):
     distance, axis, direction, cut, box, members = conflict
     unit = step if axis == 0 else ROW_UNIT
     offset = direction * math.ceil(distance / unit - 1e-9) * unit
     shift = (offset, 0) if axis == 0 else (0, offset)
-    free = [node for node in nodes if node.fullName() not in members]
+    free = [node for node in nodes if node not in members]
     beyond = beyond_cut(free, axis, direction, cut)
     add_virtual_partners(free, beyond)
     low = box[1 - axis] - BACKDROP_MARGIN
@@ -322,40 +299,35 @@ def push_nodes(nodes, conflict, step):
         node.setXYpos(int(node.xpos() + shift[0]), int(node.ypos() + shift[1]))
 
 
-
 def visible_links(nodes):
     links = {name: set() for name in nodes}
     for name, node in nodes.items():
         if hides_inputs(node):
             continue
         for source in connected_inputs(node):
-            if source.fullName() in links:
-                links[name].add(source.fullName())
-                links[source.fullName()].add(name)
+            if source in links:
+                links[name].add(source)
+                links[source].add(name)
     for name, partners in virtual_links(nodes).items():
         links[name].update(partners)
     return links
 
 
-
 def virtual_links(nodes):
     links = {name: set() for name in nodes}
     for first, second in virtual_pairs(list(nodes.values())):
-        links[first.fullName()].add(second.fullName())
-        links[second.fullName()].add(first.fullName())
+        links[first].add(second)
+        links[second].add(first)
     return links
 
 
-
 def add_virtual_partners(nodes, beyond):
-    by_name = {node.fullName(): node for node in nodes}
-    links = virtual_links(by_name)
+    links = virtual_links({node: node for node in nodes})
     pending = list(beyond)
     while pending:
         for partner in links[pending.pop()] - set(beyond):
-            beyond[partner] = by_name[partner]
+            beyond[partner] = partner
             pending.append(partner)
-
 
 
 def virtual_pairs(nodes):
@@ -368,11 +340,9 @@ def virtual_pairs(nodes):
     return pairs
 
 
-
 def shifted_bounds(node, shift):
     left, top, right, bottom = node_bounds(node)
     return left + shift[0], top + shift[1], right + shift[0], bottom + shift[1]
-
 
 
 def pushed_sector(nodes, seeds, shift):
@@ -397,16 +367,22 @@ def pushed_sector(nodes, seeds, shift):
     return sector
 
 
+def resolve_conflicts(chosen, nodes, step):
+    positions = [(node, node.xpos(), node.ypos()) for node in nodes]
+    for _ in range(len(nodes) + 1):
+        conflict = find_conflict(chosen, fit_boxes(chosen), nodes)
+        if conflict is None:
+            return
+        push_nodes(nodes, conflict, step)
+    for node, x, y in positions:
+        node.setXYpos(x, y)
+
 
 def restore_backdrops(records, nodes, anchor):
     chosen = choose_clusters(records)
     step = column_step(grid_width())
     origin = (anchor.xpos(), anchor.ypos()) if anchor else (0, 0)
-    for _ in range(len(nodes) + 1):
-        conflict = find_conflict(chosen, fit_boxes(chosen), nodes)
-        if conflict is None:
-            break
-        push_nodes(nodes, conflict, step)
+    resolve_conflicts(chosen, nodes, step)
     offset_x = origin[0] - anchor.xpos() if anchor else 0
     offset_y = origin[1] - anchor.ypos() if anchor else 0
     if offset_x or offset_y:

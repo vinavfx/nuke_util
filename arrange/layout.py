@@ -34,9 +34,9 @@ from .model import (
     node_size,
 )
 
+
 def new_balance():
     return {-1: 0, 1: 0}
-
 
 
 def choose_side(slots, balance, blocked, is_mask):
@@ -48,12 +48,10 @@ def choose_side(slots, balance, blocked, is_mask):
     return min(sides, key=lambda side: (balance[side], preference.index(side)))
 
 
-
 def upward_child(primary, candidates, weights):
     heaviest = max(candidates, key=lambda item: weights.get(item[1], 1))
     lead = weights.get(heaviest[1], 1) - weights.get(primary[1], 1)
     return heaviest[1] if lead >= UPWARD_NODE_LEAD else primary[1]
-
 
 
 def assign_fan(node, items, blocked, weights):
@@ -71,7 +69,6 @@ def assign_fan(node, items, blocked, weights):
     return slots
 
 
-
 def fan_center_item(node, ordered, weights):
     middle = ordered[(len(ordered) - 1) // 2]
     mask = mask_input_index(node)
@@ -80,7 +77,6 @@ def fan_center_item(node, ordered, weights):
     if weights.get(heaviest[1], 1) > weights.get(middle[1], 1):
         return heaviest
     return middle
-
 
 
 def assign_slots(node, items, blocked, balance, weights):
@@ -92,7 +88,6 @@ def assign_slots(node, items, blocked, balance, weights):
         slots = assign_inputs(node, inputs, blocked, balance, weights)
     slots.stacks = [child for index, child in items if index == STACK_INDEX]
     return slots
-
 
 
 def assign_inputs(node, items, blocked, balance, weights):
@@ -127,11 +122,9 @@ def assign_inputs(node, items, blocked, balance, weights):
     return slots
 
 
-
 def commit_balance(slots, balance, weights):
     for side, child in slots.side_children():
         balance[side] += weights.get(child, 1)
-
 
 
 def insert_elbow(key, link, children, slots, weights):
@@ -148,14 +141,12 @@ def insert_elbow(key, link, children, slots, weights):
     slots[elbow] = assign_slots(elbow, items, -side, new_balance(), weights)
 
 
-
 def subtree_weights(root, children):
     weights = {}
     for key in post_order(root, children):
         items = children.get(key, ())
         weights[key] = 1 + sum(weights[child] for _, child in items)
     return weights
-
 
 
 def compute_slots(root, children):
@@ -182,12 +173,10 @@ def compute_slots(root, children):
     return slots
 
 
-
 def child_index(children, parent, child):
     for index, item in children.get(parent, ()):
         if item is child:
             return index
-
 
 
 def side_offset(contour, child_contour, side, row_shift, step):
@@ -204,7 +193,6 @@ def side_offset(contour, child_contour, side, row_shift, step):
     return side * math.ceil(distance / step - 1e-9) * step
 
 
-
 def merge_contour(contour, child_contour, offset, row_shift):
     for row, (left, right) in child_contour.items():
         bounds = contour.setdefault(row + row_shift, [left + offset, right + offset])
@@ -212,17 +200,14 @@ def merge_contour(contour, child_contour, offset, row_shift):
         bounds[1] = max(bounds[1], right + offset)
 
 
-
 def attach_child(child, offset, row_shift, contour, contours, relative):
     relative[child] = (offset, row_shift)
     merge_contour(contour, contours.pop(child), offset, row_shift)
 
 
-
 def fan_rows(offsets, step):
     reach = max(abs(offsets[0]), abs(offsets[-1]))
     return NORMAL_ROWS + int(math.ceil(reach / step - 1e-9))
-
 
 
 def pack_row(children, contours, step, center):
@@ -234,7 +219,6 @@ def pack_row(children, contours, step, center):
         offsets.append(offset)
     middle = offsets[children.index(center)]
     return [offset - middle for offset in offsets]
-
 
 
 def layout_fan(contour, slots, contours, relative, step):
@@ -251,7 +235,6 @@ def layout_fan(contour, slots, contours, relative, step):
         attach_child(child, offset, 0, contour, contours, relative)
 
 
-
 def with_spine(contour, child_contour, row_shift):
     spine = {row: list(bounds) for row, bounds in contour.items()}
     for row in child_contour:
@@ -262,7 +245,6 @@ def with_spine(contour, child_contour, row_shift):
     return spine
 
 
-
 def collides(contour, child_contour, row_shift):
     for row, (left, right) in child_contour.items():
         bounds = contour.get(row + row_shift)
@@ -271,10 +253,8 @@ def collides(contour, child_contour, row_shift):
     return False
 
 
-
 def block_gap_rows():
     return int(math.ceil(BLOCK_GAP / ROW_UNIT - 1e-9))
-
 
 
 def padded_contour(contour):
@@ -288,7 +268,6 @@ def padded_contour(contour):
     return padded
 
 
-
 def trunk_shift(contour, child_contour, start):
     if not collides(contour, child_contour, start):
         return start
@@ -299,12 +278,10 @@ def trunk_shift(contour, child_contour, start):
     return shift
 
 
-
 def stack_contour(stack):
     half_width = stack.width / 2.0
     rows = int(math.ceil(stack.height / ROW_UNIT)) + 1
     return {row: [-half_width, half_width] for row in range(rows)}
-
 
 
 def layout_node(key, slots, contours, relative, step):
@@ -324,7 +301,6 @@ def layout_node(key, slots, contours, relative, step):
     return contour
 
 
-
 def layout_trunk(key, contour, trunk, contours, relative, clear_exit=False):
     if trunk is None:
         return
@@ -334,7 +310,6 @@ def layout_trunk(key, contour, trunk, contours, relative, clear_exit=False):
     shift = trunk_shift(contour, contours[trunk], start)
     attach_child(trunk, 0.0, shift, contour, contours, relative)
     reserve_link(contour, shift, 0.0)
-
 
 
 def layout_inputs(key, contour, slots, contours, relative, step):
@@ -352,7 +327,6 @@ def layout_inputs(key, contour, slots, contours, relative, step):
         reserve_link(contour, -NORMAL_ROWS, offset)
 
 
-
 def reserve_link(contour, row_shift, offset):
     left = min(offset, 0.0) - LINE_CLEARANCE
     right = max(offset, 0.0) + LINE_CLEARANCE
@@ -360,7 +334,6 @@ def reserve_link(contour, row_shift, offset):
         bounds = contour.setdefault(row, [left, right])
         bounds[0] = min(bounds[0], left)
         bounds[1] = max(bounds[1], right)
-
 
 
 def post_order(root, children):
@@ -377,7 +350,6 @@ def post_order(root, children):
     return order
 
 
-
 def resolve_tree(root, children, relative):
     absolute = {root: (0.0, 0)}
     stack = [root]
@@ -391,7 +363,6 @@ def resolve_tree(root, children, relative):
     return absolute
 
 
-
 def layout_tree(root, children, step):
     slots = compute_slots(root, children)
     contours = {}
@@ -401,13 +372,11 @@ def layout_tree(root, children, step):
     return contours[root], resolve_tree(root, children, relative)
 
 
-
 def tree_shift(contour, cursor, step):
     left = min(bounds[0] for bounds in contour.values())
     if cursor is None:
         return 0.0
     return math.ceil((cursor - left) / step - 1e-9) * step
-
 
 
 def place_trees(forest, children, step, pendants):
@@ -435,7 +404,6 @@ def place_trees(forest, children, step, pendants):
     return placement
 
 
-
 def row_heights(placement):
     heights = {}
     for key, row in placement.rows.items():
@@ -443,10 +411,8 @@ def row_heights(placement):
     return heights
 
 
-
 def row_pitch(upper_height, lower_height, row_grid):
     return max(row_grid, upper_height / 2.0 + lower_height / 2.0 + TIGHT_GAP)
-
 
 
 def row_offsets(placement, row_grid):
@@ -472,7 +438,6 @@ def row_offsets(placement, row_grid):
     return offsets
 
 
-
 def resolve_centers(placement, anchor, row_grid):
     width, height = node_size(anchor)
     anchor_x = anchor.xpos() + width / 2.0
@@ -488,7 +453,6 @@ def resolve_centers(placement, anchor, row_grid):
         placement.centers[key] = (center_x, placement.row_centers[row])
 
 
-
 def row_center(placement, row, row_grid):
     centers = placement.row_centers
     last = max(centers)
@@ -501,11 +465,9 @@ def row_center(placement, row, row_grid):
     return centers[row]
 
 
-
 def rects_overlap(first, second):
     horizontal = first[0] < second[2] and second[0] < first[2]
     return horizontal and first[1] < second[3] and second[1] < first[3]
-
 
 
 def set_position(placement, key, column, row, row_grid):
@@ -514,7 +476,6 @@ def set_position(placement, key, column, row, row_grid):
     center_y = row_center(placement, row, row_grid)
     placement.centers[key] = (placement.origin + column, center_y)
     placement.rects.pop(key, None)
-
 
 
 def remove_position(placement, key):
@@ -528,14 +489,12 @@ def remove_position(placement, key):
         values.pop(key, None)
 
 
-
 def is_free(placement, key):
     rect = node_rect(placement, key)
     for other in placement.centers:
         if other is not key and rects_overlap(rect, node_rect(placement, other)):
             return False
     return True
-
 
 
 def route_is_clear(placement, route):
@@ -547,13 +506,11 @@ def route_is_clear(placement, route):
     return True
 
 
-
 def route_columns(base, step):
     columns = []
     for distance in range(1, MAX_ROUTE_COLUMNS + 1):
         columns.extend((base + distance * step, base - distance * step))
     return columns
-
 
 
 def place_route(placement, edge, row_grid, step):
@@ -573,7 +530,6 @@ def place_route(placement, edge, row_grid, step):
     return False
 
 
-
 def find_pendants(forest, children, hidden):
     pendants = []
     for root in forest.roots:
@@ -589,10 +545,8 @@ def find_pendants(forest, children, hidden):
     return pendants
 
 
-
 def pendant_order(placement, pendant, source):
     return placement.rows[source], placement.columns[source], pendant.fullName()
-
 
 
 def place_pendants(placement, pendants, row_grid, step):
@@ -606,12 +560,10 @@ def place_pendants(placement, pendants, row_grid, step):
     return failed
 
 
-
 def add_segment(placement, source, target):
     start = placement.centers[source]
     end = placement.centers[target]
     placement.segments.append((source, target, start, end))
-
 
 
 def collect_segments(placement, children):
@@ -619,7 +571,6 @@ def collect_segments(placement, children):
         for index, child in items:
             if index != STACK_INDEX:
                 add_segment(placement, child, parent)
-
 
 
 def compact_hidden_dots(placement, step):
@@ -660,7 +611,6 @@ def compact_hidden_dots(placement, step):
             placement.rects.pop(dot, None)
 
 
-
 def compute_placement(forest, hidden, grid):
     children = forest.children_with(hidden)
     step = column_step(grid)
@@ -676,7 +626,6 @@ def compute_placement(forest, hidden, grid):
     return placement, failed
 
 
-
 def orientation(first, second, third):
     value = (second[0] - first[0]) * (third[1] - first[1]) - (second[1] - first[1]) * (
         third[0] - first[0]
@@ -688,14 +637,12 @@ def orientation(first, second, third):
     return 0
 
 
-
 def on_segment(first, second, point):
     within_x = min(first[0], second[0]) - 1e-9 <= point[0]
     within_x = within_x and point[0] <= max(first[0], second[0]) + 1e-9
     within_y = min(first[1], second[1]) - 1e-9 <= point[1]
     within_y = within_y and point[1] <= max(first[1], second[1]) + 1e-9
     return within_x and within_y
-
 
 
 def segments_cross(first, second, third, fourth):
@@ -716,12 +663,10 @@ def segments_cross(first, second, third, fourth):
     return any(touching)
 
 
-
 def node_rect(placement, key):
     if key not in placement.rects:
         placement.rects[key] = measure_rect(placement, key)
     return placement.rects[key]
-
 
 
 def measure_rect(placement, key):
@@ -742,7 +687,6 @@ def measure_rect(placement, key):
     )
 
 
-
 def segment_hits_rect(start, end, rect):
     left, top, right, bottom = rect
     if max(start[0], end[0]) < left or min(start[0], end[0]) > right:
@@ -760,7 +704,6 @@ def segment_hits_rect(start, end, rect):
     return False
 
 
-
 def is_orthogonal(placement, edge):
     source, target, _ = edge
     source_x, source_y = placement.centers[source]
@@ -768,7 +711,6 @@ def is_orthogonal(placement, edge):
     if abs(source_x - target_x) < EPSILON:
         return source_y < target_y
     return abs(source_y - target_y) < EPSILON
-
 
 
 def path_is_clear(placement, source, target):
@@ -787,7 +729,6 @@ def path_is_clear(placement, source, target):
     return True
 
 
-
 def rejected_edges(forest, hidden, placement):
     rejected = []
     for edge in forest.cross_edges:
@@ -802,13 +743,11 @@ def rejected_edges(forest, hidden, placement):
     return rejected
 
 
-
 def hidden_marker(edge):
     source, target, index = edge
     if len(connected_inputs(target)) == 1:
         return None
     return HiddenDot(source, target, index)
-
 
 
 def solve_layout(forest, grid):

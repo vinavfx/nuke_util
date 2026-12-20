@@ -100,15 +100,15 @@ def rect_center(rect):
 
 
 def visible_segments(nodes):
-    bounds = {node.fullName(): node_bounds(node) for node in nodes}
+    bounds = {node: node_bounds(node) for node in nodes}
     segments = []
     for node in nodes:
         if hides_inputs(node) or node.Class() == BACKDROP_CLASS:
             continue
         for source in connected_inputs(node):
-            if source.fullName() in bounds:
-                start = rect_center(bounds[source.fullName()])
-                segments.append((start, rect_center(bounds[node.fullName()])))
+            if source in bounds:
+                start = rect_center(bounds[source])
+                segments.append((start, rect_center(bounds[node])))
     return segments
 
 
@@ -179,8 +179,8 @@ def candidate_positions(origin, size, anchor, obstacles):
 def candidate_tier(surroundings, rect, anchor):
     if not surroundings.is_free(rect):
         return None
-    tier = 0 if surroundings.keeps_anchor(rect, anchor) else 2
-    return tier + (1 if surroundings.crosses_link(rect) else 0)
+    tier = 0 if surroundings.keeps_anchor(rect, anchor) else 1
+    return tier + (2 if surroundings.crosses_link(rect) else 0)
 
 
 def free_position(record, surroundings):
