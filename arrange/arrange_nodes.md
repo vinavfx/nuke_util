@@ -57,12 +57,23 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
   ordenarlo todavía. El script acepta un archivo `.nk` o `-` para leer la entrada estándar, asigna el siguiente índice y no sobrescribe
   casos. No requiere Nuke ni ejecuta los callbacks o las expresiones del flujo.
 - Conservar los nodos del nivel principal, sus posiciones y conexiones, para reproducir el caso de ordenado.
-- Vaciar el interior de todos los Groups, conservando únicamente sus nodos Input. Mantener los knobs de cada Group, incluidos los
-  personalizados, y las conexiones externas a sus entradas.
+- Vaciar el interior de todos los Groups, conservando únicamente sus nodos Input y Output para mantener sus conexiones. Mantener los knobs
+  de cada Group, incluidos los personalizados, y las conexiones externas a sus entradas.
 - Vaciar el knob `file` de todos los Reads que se conserven para evitar errores por rutas a archivos no disponibles.
 - Estos `.nk` son únicamente casos de ordenado: no necesitan procesar imágenes ni conservar el funcionamiento interno de los Groups.
 
 Desde este directorio: `python3 save_arrange_case.py /ruta/al/flujo.nk`. Para elegir otra carpeta de destino, usar `--output-dir`.
+
+## Benchmark
+
+- `benchmark.nk` contiene un Group por flujo de referencia (`B01_…` a `B27_…`): DasGrain, Video y RefineRelighting (contenido del gizmo
+  fuera de su Group original), scripts reales descargados de GitHub, versiones desordenadas y casos inventados.
+- Ejecutar desde este directorio: `python3 benchmark.py [nombres]` (requiere `NUKE_EXECUTABLE` y `Xvfb`). Abre Nuke con interfaz en un
+  display virtual, ordena el interior de cada Group y captura el Node Graph real antes y después. Guarda en `benchmark_output/` las imágenes
+  `_before.png` y `_after.png`, `benchmark_after.nk`, `report.json` y `nuke.log`. `benchmark_capture.py` se ejecuta dentro de Nuke y
+  `benchmark_metrics.py` calcula las métricas.
+- Falla si cambian las conexiones o quedan solapamientos, conexiones diagonales (salvo en nodos con cuatro o más entradas) o conexiones que
+  atraviesan nodos. Informa además cruces, área por nodo, tiempo y retención de miembros de backdrops.
 
 ## Viewer e importación
 

@@ -5,20 +5,21 @@ Qt automáticamente.
 
 ## Módulos
 
-| Módulo               | Responsabilidad                                                           |
-| -------------------- | ------------------------------------------------------------------------- |
-| `graph.py`           | Recorrido de nodos, resolución de entradas, conexiones y caché de salidas |
-| `node_operations.py` | Portapapeles, duplicación, clonación, transferencia de knobs y animación  |
-| `selection.py`       | Grupo activo y selección de uno o varios nodos                            |
-| `colors.py`          | Colores RGB empaquetados, HSV y hexadecimal                               |
-| `paths.py`           | Rutas de usuario, proyecto, herramientas y plugins                        |
-| `media_names.py`     | Nombres, extensiones y versiones de archivos                              |
-| `sequences.py`       | Padding y búsqueda de archivos de secuencias                              |
-| `collect_files.py`   | Recopilación de recursos externos del proyecto                            |
-| `dag.py`             | Widgets del gráfico de nodos y posición del cursor                        |
-| `pyside.py`          | Compatibilidad entre PySide2 y PySide6                                    |
-| `panels.py`          | Paneles acoplados y flotantes                                             |
-| `python_util.py`     | Archivos de texto, JSON, codificación Base64 y comandos                   |
+| Módulo               | Responsabilidad                                                            |
+| -------------------- | -------------------------------------------------------------------------- |
+| `graph.py`           | Recorrido de nodos, resolución de entradas, conexiones y caché de salidas  |
+| `node_operations.py` | Portapapeles, duplicación, clonación, transferencia de knobs y animación   |
+| `selection.py`       | Grupo activo y selección de uno o varios nodos                             |
+| `colors.py`          | Colores RGB empaquetados, HSV y hexadecimal                                |
+| `paths.py`           | Rutas de usuario, proyecto, herramientas y plugins                         |
+| `media_names.py`     | Nombres, extensiones y versiones de archivos                               |
+| `sequences.py`       | Padding y búsqueda de archivos de secuencias                               |
+| `collect_files.py`   | Recopilación de recursos externos del proyecto                             |
+| `dag.py`             | Widgets del gráfico de nodos y posición del cursor                         |
+| `pyside.py`          | Compatibilidad entre PySide2 y PySide6                                     |
+| `panels.py`          | Paneles acoplados y flotantes                                              |
+| `python_util.py`     | Archivos de texto, JSON, codificación Base64 y comandos                    |
+| `arrange/`           | Ordenador de nodos, casos y benchmark ([reglas](arrange/arrange_nodes.md)) |
 
 ## Convenciones de uso
 

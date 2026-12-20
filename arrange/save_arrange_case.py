@@ -102,7 +102,7 @@ def simplify_script(text):
             current_class = node_class(command, references)
             if current_class == "Group":
                 depth += 1
-            elif depth == 1 and current_class == "Input":
+            elif depth == 1 and current_class in ("Input", "Output"):
                 output.append(command)
             continue
         current_class = node_class(command, references)
