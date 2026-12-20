@@ -62,7 +62,7 @@ def summary_line(result):
     return (
         "{status:4} {name:32} {seconds:6.2f}s overlaps={overlaps} "
         "diagonal={diagonal} through={through} crossings={crossings} "
-        "backdrops={kept} {problems}"
+        "backdrops={kept} stickies={stickies} {problems}"
     ).format(
         status=result["status"],
         name=result["name"],
@@ -72,6 +72,7 @@ def summary_line(result):
         through=after["links_through_nodes"],
         crossings=after["crossings"],
         kept=result["backdrop_retention"],
+        stickies=result.get("sticky_retention", 1.0),
         problems="; ".join(result["problems"]),
     )
 

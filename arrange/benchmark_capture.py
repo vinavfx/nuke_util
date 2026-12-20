@@ -127,6 +127,7 @@ def case_result(case, after_image):
         "problems": problems,
         "seconds": case["seconds"],
         "backdrop_retention": metrics.backdrop_retention(before, after),
+        "sticky_retention": metrics.sticky_retention(before, after),
         "before": metrics.measure(before),
         "after": metrics_after,
         "images": [case["before_image"], after_image],

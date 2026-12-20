@@ -13,7 +13,7 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
 
 ## Disposición
 
-- Unificar el tamaño de fuente de los nodos ordenados, Dots nuevos y Viewers a 11; mantener los backdrops a 20.
+- Unificar el tamaño de fuente de los nodos ordenados, Dots nuevos y Viewers a 11; mantener los backdrops a 20 y fijar las StickyNotes a 14.
 - Mantener un tronco vertical, con la salida abajo y ramas equilibradas a ambos lados. La rama no máscara con mayor peso continúa por el
   tronco; esta base no impone prioridad al input 0.
 - Favorecer conexiones a 90°. Ocultar las conexiones compartidas que no puedan quedar limpias; usar un Dot oculto junto al destino cuando
@@ -39,6 +39,8 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
 
 - Mantener juntos los gizmos ComfyUI y sus Reads relacionados mediante enlaces virtuales, sin modificar conexiones reales ni crear ciclos.
 - Colocar Backups y Restored a la derecha: máximo diez por fila, 100 px en horizontal y alto del Read más 20 px en vertical.
+- Anclar cada StickyNote al nodo más cercano antes de ordenar y recolocarla junto a él, conservando su lado. Nunca debe quedar sobre un
+  nodo; en lo posible, el ancla sigue siendo el nodo más cercano y la nota no tapa conexiones.
 - Relacionar Write y Read por archivo, normalizando secuencias. Admitir Writes del primer nivel interior de Groups y gizmos.
 - Agrupar cadenas aisladas de hasta tres nodos: Inputs para Reads unidos por input 0; Unused para otras cadenas con una sola entrada
   conectada por nodo, en cualquier índice. Excluir relaciones externas por conexiones, expresiones o Link_Knob y los Reads relacionados.
@@ -73,7 +75,7 @@ Desde este directorio: `python3 save_arrange_case.py /ruta/al/flujo.nk`. Para el
   `_before.png` y `_after.png`, `benchmark_after.nk`, `report.json` y `nuke.log`. `benchmark_capture.py` se ejecuta dentro de Nuke y
   `benchmark_metrics.py` calcula las métricas.
 - Falla si cambian las conexiones o quedan solapamientos, conexiones diagonales (salvo en nodos con cuatro o más entradas) o conexiones que
-  atraviesan nodos. Informa además cruces, área por nodo, tiempo y retención de miembros de backdrops.
+  atraviesan nodos. Informa además cruces, área por nodo, tiempo, retención de miembros de backdrops y de anclas de StickyNotes.
 
 ## Viewer e importación
 

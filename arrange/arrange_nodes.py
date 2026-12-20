@@ -49,12 +49,17 @@ from .backdrops import (
     record_backdrops,
     restore_backdrops,
 )
+from .stickies import (
+    STICKY_CLASS,
+    place_stickies,
+    record_stickies,
+)
+
 
 def normalize_node_font(node):
     knob = node.knob("note_font_size")
     if knob is not None:
         knob.setValue(NODE_FONT_SIZE)
-
 
 
 def create_dot(dot, select):
@@ -71,13 +76,11 @@ def create_dot(dot, select):
     return node
 
 
-
 def create_hidden_dot(dot, select):
     node = create_dot(dot, select)
     node["hide_input"].setValue(True)
     node["label"].setValue(HIDDEN_DOT_LABEL)
     return node
-
 
 
 def place_stack(stack, center):
@@ -88,7 +91,6 @@ def place_stack(stack, center):
         x = left + column * STACK_COLUMN_SPACING
         read.setXYpos(int(round(x)), int(round(top + row * stack.pitch)))
     return stack.reads
-
 
 
 def apply_placement(placement, hidden, select):
@@ -114,7 +116,6 @@ def apply_placement(placement, hidden, select):
     return list(nodes.values())
 
 
-
 def bypass_dot(dot):
     source = dot.input(0)
     name = dot.fullName()
@@ -126,12 +127,10 @@ def bypass_dot(dot):
     nuke.delete(dot)
 
 
-
 def remove_dots(candidates):
     for node in candidates:
         if node.Class() == "Dot":
             bypass_dot(node)
-
 
 
 def reset_hidden_inputs(nodes):
@@ -142,7 +141,6 @@ def reset_hidden_inputs(nodes):
             continue
         if all(source.fullName() in names for source in sources):
             node["hide_input"].setValue(False)
-
 
 
 def arrange_candidates(candidates, select_new_dots=False, replace_viewer=False):
@@ -158,6 +156,8 @@ def arrange_candidates(candidates, select_new_dots=False, replace_viewer=False):
     for node in nodes + viewers:
         normalize_node_font(node)
     records = record_backdrops(backdrops, nodes)
+    stickies = [node for node in candidates if node.Class() == STICKY_CLASS]
+    sticky_records = record_stickies(stickies, nodes)
     remove_dots(candidates)
     if not nodes:
         return backdrops + untouched
@@ -172,8 +172,8 @@ def arrange_candidates(candidates, select_new_dots=False, replace_viewer=False):
     grouped = place_loose(chains, principal, select_new_dots)
     if replace_viewer:
         untouched.append(replace_viewers(viewers, nodes[0].parent(), output))
+    place_stickies(sticky_records)
     return placed + restored + grouped + untouched
-
 
 
 def replace_viewers(viewers, context, output):
@@ -189,7 +189,6 @@ def replace_viewers(viewers, context, output):
         y = output.ypos() + height + TIGHT_GAP
         viewer.setXYpos(int(round(x)), int(round(y)))
     return viewer
-
 
 
 def layout_chains(chains, left, bottom):
@@ -209,13 +208,11 @@ def layout_chains(chains, left, bottom):
         top += height + LOOSE_ROW_GAP
 
 
-
 def create_backdrop(context, label, color, select):
     with context:
         backdrop = nuke.nodes.BackdropNode(label=label, tile_color=color)
     backdrop.setSelected(select)
     return backdrop
-
 
 
 def layout_bounds(chains, principal):
@@ -226,7 +223,6 @@ def layout_bounds(chains, principal):
     left = min(item[0] for item in bounds)
     bottom = min(item[1] for item in bounds) - BLOCK_GAP - BACKDROP_PADDING
     return left + BACKDROP_PADDING, bottom
-
 
 
 def place_loose(chains, principal, select):
@@ -251,7 +247,6 @@ def place_loose(chains, principal, select):
     return grouped
 
 
-
 def arrange(nodes, select_new_dots=False):
     size_cache.clear()
     link_cache.clear()
@@ -269,7 +264,6 @@ def arrange(nodes, select_new_dots=False):
     for key in upstream_nodes(graph, output):
         principal.extend(key.reads if isinstance(key, ReadStack) else [key])
     return placed, placement.anchor, chains, output, principal
-
 
 
 def main():

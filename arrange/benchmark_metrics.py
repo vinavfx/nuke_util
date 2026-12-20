@@ -223,6 +223,44 @@ def backdrop_retention(before, after):
     return round(kept / float(total), 3) if total else 1.0
 
 
+def rect_gap(first, second):
+    horizontal = max(first[0] - second[2], second[0] - first[2], 0)
+    vertical = max(first[1] - second[3], second[1] - first[3], 0)
+    return (horizontal**2 + vertical**2) ** 0.5
+
+
+def closeness(first, second):
+    first_center, second_center = center(first), center(second)
+    spread = (first_center[0] - second_center[0]) ** 2
+    spread += (first_center[1] - second_center[1]) ** 2
+    return rect_gap(first, second), spread**0.5
+
+
+def sticky_anchors(state):
+    nodes = state["nodes"]
+    anchors = {
+        name: record["rect"]
+        for name, record in nodes.items()
+        if record["class"] not in ("Dot", "StickyNote")
+    }
+    result = {}
+    for name, record in nodes.items():
+        if record["class"] == "StickyNote" and anchors:
+            result[name] = min(
+                anchors, key=lambda key: (closeness(record["rect"], anchors[key]), key)
+            )
+    return result
+
+
+def sticky_retention(before, after):
+    original = sticky_anchors(before)
+    if not original:
+        return 1.0
+    final = sticky_anchors(after)
+    kept = sum(final.get(name) == anchor for name, anchor in original.items())
+    return round(kept / float(len(original)), 3)
+
+
 def verdict(before, after, metrics):
     problems = []
     if before["edges"] != after["edges"]:
