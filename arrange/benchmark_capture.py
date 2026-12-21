@@ -16,6 +16,7 @@ DRAW_DELAY = 200
 FIT_MARGIN = 0.9
 CROP_MARGIN = 100
 MAX_DIALOGS = 50
+MAX_LISTED_NODES = 5
 HIDDEN_ARROWS = ("expression_arrows", "link_knob_arrows", "clone_arrows")
 
 
@@ -87,6 +88,8 @@ class Benchmark(object):
         with group:
             arrange_nodes.arrange_candidates(nuke.allNodes(), False, False)
         self.case["seconds"] = round(time.perf_counter() - started, 2)
+        with group:
+            self.case["unstable"] = moved_on_rearrange(group)
         later(self.frame_after)
 
     def frame_after(self):
@@ -116,11 +119,35 @@ class Benchmark(object):
         report.write_text(json.dumps(self.results, indent=4), encoding="utf-8")
 
 
+def layout_positions(group):
+    positions = {}
+    for node in group.nodes():
+        if node.Class() == "Dot":
+            continue
+        size = ()
+        if node.Class() == "BackdropNode":
+            size = (node["bdwidth"].value(), node["bdheight"].value())
+        positions[node.name()] = (node.xpos(), node.ypos()) + size
+    return positions
+
+
+def moved_on_rearrange(group):
+    before = layout_positions(group)
+    arrange_nodes.arrange_candidates(group.nodes(), False, False)
+    after = layout_positions(group)
+    return sorted(name for name in after if before.get(name) != after[name])
+
+
 def case_result(case, after_image):
     before = case["before"]
     after = case["after"]
     metrics_after = metrics.measure(after)
     problems = metrics.verdict(before, after, metrics_after)
+    if case["unstable"]:
+        names = ", ".join(case["unstable"][:MAX_LISTED_NODES])
+        problems.append(
+            "{} nodes move on a second arrange: {}".format(len(case["unstable"]), names)
+        )
     return {
         "name": case["name"],
         "status": "FAIL" if problems else "PASS",
