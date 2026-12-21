@@ -51,19 +51,20 @@ def closeness(first, second):
     return rect_distance(first, second), spread
 
 
-def nearest_node(rect, nodes):
+def nearest_node(rect, nodes, places):
     if not nodes:
         return None
     return min(
-        nodes, key=lambda node: (closeness(rect, node_bounds(node)), node.name())
+        nodes, key=lambda node: (closeness(rect, places[node][0]), places[node][1])
     )
 
 
 def record_stickies(stickies, nodes):
     records = []
+    places = {node: (node_bounds(node), node.name()) for node in nodes}
     for sticky in stickies:
         sticky["note_font_size"].setValue(STICKY_FONT_SIZE)
-        anchor = nearest_node(node_bounds(sticky), nodes)
+        anchor = nearest_node(node_bounds(sticky), nodes, places)
         if anchor is not None:
             offset = (sticky.xpos() - anchor.xpos(), sticky.ypos() - anchor.ypos())
             records.append((sticky, anchor, offset))

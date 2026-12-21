@@ -36,6 +36,7 @@ from .model import (
     main_output,
     node_size,
     size_cache,
+    static_cache,
     take_loose_chains,
     upstream_nodes,
 )
@@ -279,6 +280,7 @@ def lift_loose(grouped, obstacles):
 def arrange(nodes, select_new_dots=False):
     size_cache.clear()
     link_cache.clear()
+    static_cache.clear()
     reset_hidden_inputs(nodes)
     graph = Graph(nodes)
     integrate_generation_branches(graph)

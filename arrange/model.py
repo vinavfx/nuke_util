@@ -73,6 +73,8 @@ GIZMO_KNOB = "comfyui_gizmo"
 
 GENERATION_SUFFIXES = ("Backup", "Restored")
 
+GENERATION_SUFFIX = re.compile("(?={})".format("|".join(GENERATION_SUFFIXES)))
+
 READ_CLASSES = ("Read", "DeepRead", "ReadGeo", "ReadGeo2")
 
 WRITE_CLASSES = ("Write", "DeepWrite", "WriteGeo")
@@ -106,6 +108,18 @@ LINK_FLAGS = nuke.INPUTS | nuke.HIDDEN_INPUTS | nuke.EXPRESSIONS | nuke.LINKINPU
 size_cache = {}
 
 link_cache = {}
+
+static_cache = {}
+
+
+def static(function):
+    def cached(*arguments):
+        key = function, arguments
+        if key not in static_cache:
+            static_cache[key] = function(*arguments)
+        return static_cache[key]
+
+    return cached
 
 
 class HiddenDot(object):
@@ -184,7 +198,8 @@ class Graph(object):
 
     def add_stack(self, owner, reads):
         stack = ReadStack(reads)
-        self.nodes = [node for node in self.nodes if node not in reads]
+        stacked = set(reads)
+        self.nodes = [node for node in self.nodes if node not in stacked]
         self.inputs[stack] = []
         self.consumers[stack] = []
         self.add_edge(stack, owner, STACK_INDEX)
@@ -302,12 +317,25 @@ def upstream_count(graph, root):
     return len(upstream_nodes(graph, root))
 
 
-def is_generation_read(node, gizmo):
-    if node.Class() not in READ_CLASSES:
-        return False
-    name = node.fullName()
-    prefix = gizmo.fullName()
-    return any(name.startswith(prefix + suffix) for suffix in GENERATION_SUFFIXES)
+@static
+def generation_prefixes(node):
+    if not is_read(node):
+        return ()
+    name = structural_key(node)
+    return [name[: match.start()] for match in GENERATION_SUFFIX.finditer(name)]
+
+
+def generation_groups(nodes):
+    gizmos = [node for node in nodes if is_gizmo(node)]
+    reads = {gizmo: [] for gizmo in gizmos}
+    by_name = {}
+    for gizmo in reads:
+        by_name.setdefault(structural_key(gizmo), []).append(gizmo)
+    for node in nodes:
+        for prefix in generation_prefixes(node):
+            for gizmo in by_name.get(prefix, ()):
+                reads[gizmo].append(node)
+    return [(gizmo, reads[gizmo]) for gizmo in gizmos]
 
 
 def stack_order(node):
@@ -315,18 +343,19 @@ def stack_order(node):
 
 
 def generation_reads(graph):
-    by_name = {node.fullName(): node for node in graph.nodes}
-    for gizmo in [node for node in graph.nodes if is_gizmo(node)]:
+    by_name = {structural_key(node): node for node in graph.nodes}
+    stacked = set()
+    for gizmo, family in generation_groups(graph.nodes):
         reads = [
-            node
-            for node in graph.nodes
-            if node not in graph.linked and is_generation_read(node, gizmo)
+            node for node in family if node not in graph.linked and node not in stacked
         ]
         if reads:
-            owner = by_name.get(gizmo.fullName() + "Read", gizmo)
+            owner = by_name.get(structural_key(gizmo) + "Read", gizmo)
+            stacked.update(reads)
             yield owner, sorted(reads, key=stack_order)
 
 
+@static
 def file_key(node):
     path = nuke.filename(node) or ""
     path = re.sub(r"%0?(\d*)d", lambda match: "#" * int(match.group(1) or 1), path)
@@ -336,11 +365,17 @@ def file_key(node):
 def is_isolated(node, names, is_top):
     if len(connected_indices(node)) != (0 if is_top else 1):
         return False
-    links = node.dependent(LINK_FLAGS, True) + node.dependencies(LINK_FLAGS)
+    links = dependents(node) + node.dependencies(LINK_FLAGS)
     return all(
         other.fullName() in names or other.Class() in EXCLUDED_CLASSES
         for other in links
     )
+
+
+def dependents(node):
+    force = static_cache.get(dependents, True)
+    static_cache[dependents] = False
+    return node.dependent(LINK_FLAGS, force)
 
 
 def loose_chain(graph, bottom):
@@ -364,10 +399,9 @@ def loose_chain(graph, bottom):
 
 
 def generation_families(graph):
-    by_name = {node.fullName(): node for node in graph.nodes}
-    for gizmo in [node for node in graph.nodes if is_gizmo(node)]:
-        owner = by_name.get(gizmo.fullName() + "Read", gizmo)
-        reads = [node for node in graph.nodes if is_generation_read(node, gizmo)]
+    by_name = {structural_key(node): node for node in graph.nodes}
+    for gizmo, reads in generation_groups(graph.nodes):
+        owner = by_name.get(structural_key(gizmo) + "Read", gizmo)
         yield gizmo, owner, reads
 
 
@@ -409,10 +443,12 @@ def take_loose_chains(graph):
     return sorted(chains, key=lambda chain: stack_order(chain[0]))
 
 
+@static
 def is_gizmo(node):
     return node.knob(GIZMO_KNOB) is not None
 
 
+@static
 def written_file(node):
     if node.Class() in WRITE_CLASSES:
         return file_key(node)
@@ -423,20 +459,33 @@ def written_file(node):
 
 
 def related_pairs(nodes):
-    by_name = {node.fullName(): node for node in nodes}
+    by_name = {structural_key(node): node for node in nodes}
     reads = {}
     for node in nodes:
-        if node.Class() in READ_CLASSES:
+        if is_read(node):
             reads.setdefault(file_key(node), node)
     reads.pop(None, None)
     for node in nodes:
-        main_read = by_name.get(node.fullName() + "Read")
+        main_read = by_name.get(structural_key(node) + "Read")
         if is_gizmo(node) and main_read is not None:
             yield node, main_read
         elif written_file(node) in reads:
             yield node, reads[written_file(node)]
 
 
+@static
+def has_virtual_links(node):
+    if structural_key(node).endswith("Read") or is_read(node) or is_gizmo(node):
+        return True
+    return written_file(node) is not None
+
+
+@static
+def is_read(node):
+    return node.Class() in READ_CLASSES
+
+
+@static
 def structural_key(node):
     return node.fullName()
 

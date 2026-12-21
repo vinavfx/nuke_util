@@ -23,22 +23,56 @@ from .model import (
     TITLE_FONT_SIZE,
     column_step,
     connected_inputs,
+    generation_groups,
     grid_width,
+    has_virtual_links,
     hides_inputs,
-    is_generation_read,
-    is_gizmo,
     node_size,
     related_pairs,
     size_cache,
-)
-from .layout import (
-    rects_overlap,
+    static,
+    static_cache,
+    structural_key,
 )
 
 MAX_MEMBERSHIP_ROUNDS = 8
 
+bounds_cache = {}
+
+
+class Conflicts(object):
+    def __init__(self, chosen, nodes):
+        self.nodes = nodes
+        self.owned = owned_nodes(chosen)
+        self.free = {}
+        self.sources = {}
+        self.separate = {
+            backdrop: [
+                other
+                for other, _, _ in chosen
+                if not are_nested(backdrop, other, self.owned)
+            ]
+            for backdrop, _, _ in chosen
+        }
+
+    def free_nodes(self, backdrop):
+        if backdrop not in self.free:
+            owned = self.owned[backdrop]
+            free = [node for node in self.nodes if node not in owned]
+            links = virtual_links({node: node for node in free})
+            self.free[backdrop] = free, links
+        return self.free[backdrop]
+
+    def visible_sources(self, node):
+        if node not in self.sources:
+            hidden = hides_inputs(node)
+            self.sources[node] = [] if hidden else connected_inputs(node)
+        return self.sources[node]
+
 
 def node_bounds(node):
+    if node in bounds_cache:
+        return bounds_cache[node]
     width, height = node_size(node)
     return node.xpos(), node.ypos(), node.xpos() + width, node.ypos() + height
 
@@ -49,9 +83,8 @@ def backdrop_bounds(backdrop):
     return left, top, right, top + int(backdrop["bdheight"].value())
 
 
-def contains_center(bounds, node):
-    left, top, right, bottom = node_bounds(node)
-    center_x, center_y = (left + right) / 2.0, (top + bottom) / 2.0
+def contains_center(bounds, rect):
+    center_x, center_y = (rect[0] + rect[2]) / 2.0, (rect[1] + rect[3]) / 2.0
     return bounds[0] <= center_x <= bounds[2] and bounds[1] <= center_y <= bounds[3]
 
 
@@ -69,11 +102,13 @@ def encloses(outer, inner):
 
 def record_backdrops(backdrops, nodes):
     size_cache.clear()
+    static_cache.clear()
     bounds = {backdrop: backdrop_bounds(backdrop) for backdrop in backdrops}
     by_area = sorted(backdrops, key=lambda backdrop: area(bounds[backdrop]))
     members = {backdrop: [] for backdrop in backdrops}
     for node in nodes:
-        holders = [key for key in by_area if contains_center(bounds[key], node)]
+        rect = node_bounds(node)
+        holders = [key for key in by_area if contains_center(bounds[key], rect)]
         for backdrop in holders:
             if backdrop is holders[0] or encloses(bounds[backdrop], bounds[holders[0]]):
                 members[backdrop].append(node)
@@ -134,6 +169,7 @@ def formatted_label(text):
     return title + "\n" + LABEL_FONT.format(DESCRIPTION_FONT_SIZE, description)
 
 
+@static
 def label_height(backdrop):
     lines = formatted_label(backdrop["label"].value()).count("\n") + 1
     return BACKDROP_FONT_SIZE * lines
@@ -205,12 +241,22 @@ def choose_clusters(records, avoid_overlap):
     return chosen
 
 
+def fit_box(boxes, backdrop, cluster, inner):
+    children = [boxes[key] for key in inner]
+    boxes[backdrop] = fitted_bounds(cluster, children, label_height(backdrop))
+
+
 def fit_boxes(chosen):
     boxes = {}
     for backdrop, cluster, inner in chosen:
-        children = [boxes[key] for key in inner]
-        boxes[backdrop] = fitted_bounds(cluster, children, label_height(backdrop))
+        fit_box(boxes, backdrop, cluster, inner)
     return boxes
+
+
+def refit_boxes(chosen, boxes, owned, moved):
+    for backdrop, cluster, inner in chosen:
+        if not owned[backdrop].isdisjoint(moved):
+            fit_box(boxes, backdrop, cluster, inner)
 
 
 def owned_nodes(chosen):
@@ -252,101 +298,104 @@ def are_nested(first, second, owned):
     return owned[first] <= owned[second] or owned[second] <= owned[first]
 
 
-def find_conflict(chosen, boxes, nodes, separate_boxes):
-    owned = owned_nodes(chosen)
+def find_conflict(chosen, boxes, conflicts, separate_boxes):
     for backdrop, _, _ in chosen:
         box = boxes[backdrop]
+        left, top, right, bottom = expand(box, BACKDROP_MARGIN - 1)
         content = content_bounds(box, label_height(backdrop))
-        free = [node for node in nodes if node not in owned[backdrop]]
-        siblings = [
-            boxes[other]
-            for other, _, _ in chosen
-            if separate_boxes and not are_nested(backdrop, other, owned)
+        free, links = conflicts.free_nodes(backdrop)
+        separate = conflicts.separate[backdrop] if separate_boxes else ()
+        rects = [bounds_cache[node] for node in free]
+        rects += [boxes[other] for other in separate]
+        overlapping = [
+            rect
+            for rect in rects
+            if rect[0] < right and left < rect[2] and rect[1] < bottom and top < rect[3]
         ]
-        for rect in [node_bounds(node) for node in free] + siblings:
-            if rects_overlap(rect, expand(box, BACKDROP_MARGIN - 1)):
-                options = sorted(
-                    push_options(rect, box, content),
-                    key=lambda option: (splits_partners(free, option), option),
-                )
-                if options:
-                    return options[0] + (box, owned[backdrop])
+        for rect in overlapping:
+            choices = [
+                (pulled_nodes(free, links, option), option)
+                for option in push_options(rect, box, content)
+            ]
+            if choices:
+                best = min(choices, key=lambda choice: (choice[0][0], choice[1]))
+                return best[1] + (box, best[0][1])
     return None
 
 
 def beyond_cut(nodes, axis, direction, cut):
     beyond = {}
     for node in nodes:
-        rect = node_bounds(node)
+        rect = bounds_cache[node]
         if ((rect[axis] + rect[axis + 2]) / 2.0 - cut) * direction > 0:
             beyond[node] = node
     return beyond
 
 
-def splits_partners(nodes, option):
+def pulled_nodes(nodes, links, option):
     beyond = beyond_cut(nodes, *option[1:])
-    pulled = dict(beyond)
-    add_virtual_partners(nodes, pulled)
-    return len(pulled) > len(beyond)
+    count = len(beyond)
+    add_virtual_partners(links, beyond)
+    return len(beyond) > count, beyond
 
 
-def push_nodes(nodes, conflict, step):
-    distance, axis, direction, cut, box, members = conflict
+def push_nodes(conflict, step, conflicts):
+    distance, axis, direction, _, box, beyond = conflict
     unit = step if axis == 0 else ROW_UNIT
     offset = direction * math.ceil(distance / unit - 1e-9) * unit
     shift = (offset, 0) if axis == 0 else (0, offset)
-    free = [node for node in nodes if node not in members]
-    beyond = beyond_cut(free, axis, direction, cut)
-    add_virtual_partners(free, beyond)
     low = box[1 - axis] - BACKDROP_MARGIN
     high = box[3 - axis] + BACKDROP_MARGIN
     seeds = [
         name
-        for name, node in beyond.items()
-        if node_bounds(node)[3 - axis] >= low and node_bounds(node)[1 - axis] <= high
+        for name in beyond
+        if bounds_cache[name][3 - axis] >= low and bounds_cache[name][1 - axis] <= high
     ]
-    for name in pushed_sector(beyond, seeds, shift):
-        node = beyond[name]
-        node.setXYpos(int(node.xpos() + shift[0]), int(node.ypos() + shift[1]))
+    sector = pushed_sector(beyond, seeds, shift, conflicts)
+    for name in sector:
+        left, top, right, bottom = bounds_cache[name]
+        x, y = int(left + shift[0]), int(top + shift[1])
+        bounds_cache[name] = x, y, x + right - left, y + bottom - top
+    return sector
 
 
-def visible_links(nodes):
+def visible_links(nodes, conflicts):
     links = {name: set() for name in nodes}
     for name, node in nodes.items():
-        if hides_inputs(node):
-            continue
-        for source in connected_inputs(node):
+        for source in conflicts.visible_sources(node):
             if source in links:
                 links[name].add(source)
                 links[source].add(name)
-    for name, partners in virtual_links(nodes).items():
-        links[name].update(partners)
+    add_virtual_links(nodes, links)
     return links
 
 
 def virtual_links(nodes):
     links = {name: set() for name in nodes}
-    for first, second in virtual_pairs(list(nodes.values())):
-        links[first].add(second)
-        links[second].add(first)
+    add_virtual_links(nodes, links)
     return links
 
 
-def add_virtual_partners(nodes, beyond):
-    links = virtual_links({node: node for node in nodes})
-    pending = list(beyond)
+def add_virtual_links(nodes, links):
+    for first, second in virtual_pairs(list(nodes.values())):
+        links[first].add(second)
+        links[second].add(first)
+
+
+def add_virtual_partners(links, beyond):
+    pending = [node for node in beyond if links[node]]
     while pending:
-        for partner in links[pending.pop()] - set(beyond):
+        for partner in links[pending.pop()].difference(beyond):
             beyond[partner] = partner
             pending.append(partner)
 
 
 def virtual_pairs(nodes):
+    nodes = [node for node in nodes if has_virtual_links(node)]
     pairs = list(related_pairs(nodes))
-    by_name = {node.fullName(): node for node in nodes}
-    for gizmo in [node for node in nodes if is_gizmo(node)]:
-        owner = by_name.get(gizmo.fullName() + "Read", gizmo)
-        reads = [node for node in nodes if is_generation_read(node, gizmo)]
+    by_name = {structural_key(node): node for node in nodes}
+    for gizmo, reads in generation_groups(nodes):
+        owner = by_name.get(structural_key(gizmo) + "Read", gizmo)
         pairs.extend((owner, read) for read in reads if read is not owner)
     return pairs
 
@@ -356,39 +405,66 @@ def shifted_bounds(node, shift):
     return left + shift[0], top + shift[1], right + shift[0], bottom + shift[1]
 
 
-def pushed_sector(nodes, seeds, shift):
-    links = visible_links(nodes)
+def pushed_sector(nodes, seeds, shift, conflicts):
+    links = visible_links(nodes, conflicts)
     sector = set()
     pending = list(seeds)
     while pending:
+        added = []
         while pending:
             name = pending.pop()
             if name not in sector:
                 sector.add(name)
+                added.append(name)
                 pending.extend(links[name] - sector)
         moved = [
-            expand(shifted_bounds(nodes[name], shift), TIGHT_GAP) for name in sector
+            expand(shifted_bounds(nodes[name], shift), TIGHT_GAP) for name in added
         ]
-        pending = [
-            name
-            for name, node in nodes.items()
-            if name not in sector
-            and any(rects_overlap(node_bounds(node), rect) for rect in moved)
-        ]
+        pending = touched_nodes(nodes, sector, moved)
     return sector
 
 
-def resolve_conflicts(chosen, nodes, step, separate_boxes):
-    positions = [(node, node.xpos(), node.ypos()) for node in nodes]
+def touched_nodes(nodes, sector, moved):
+    touched = []
+    for name in nodes:
+        if name in sector:
+            continue
+        left, top, right, bottom = bounds_cache[name]
+        for rect in moved:
+            if (
+                left < rect[2]
+                and rect[0] < right
+                and top < rect[3]
+                and rect[1] < bottom
+            ):
+                touched.append(name)
+                break
+    return touched
+
+
+def push_until_clear(chosen, nodes, step, separate_boxes):
+    conflicts = Conflicts(chosen, nodes)
+    boxes = fit_boxes(chosen)
     for _ in range(len(nodes) + 1):
-        boxes = fit_boxes(chosen)
-        conflict = find_conflict(chosen, boxes, nodes, separate_boxes)
+        conflict = find_conflict(chosen, boxes, conflicts, separate_boxes)
         if conflict is None:
             return True
-        push_nodes(nodes, conflict, step)
-    for node, x, y in positions:
-        node.setXYpos(x, y)
+        moved = push_nodes(conflict, step, conflicts)
+        refit_boxes(chosen, boxes, conflicts.owned, moved)
     return False
+
+
+def resolve_conflicts(chosen, nodes, step, separate_boxes):
+    positions = {node: node_bounds(node) for node in nodes}
+    bounds_cache.update(positions)
+    try:
+        solved = push_until_clear(chosen, nodes, step, separate_boxes)
+        moved = [node for node in positions if bounds_cache[node] != positions[node]]
+        for node in moved if solved else ():
+            node.setXYpos(*bounds_cache[node][:2])
+    finally:
+        bounds_cache.clear()
+    return solved
 
 
 def membership(records):

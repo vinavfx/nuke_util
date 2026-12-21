@@ -19011,3 +19011,1760 @@ Output {
  ypos 326
 }
 end_group
+Group {
+ inputs 0
+ name B29_comfyui_gizmos_scrambled
+ xpos 1400
+ ypos 160
+}
+ BackdropNode {
+  inputs 0
+  name BD_comp
+  tile_color 0x4d6e8cff
+  label "<font face=\"Bitstream Vera Sans\" size=4>03 COMP</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Final integration</i></font>"
+  note_font_size 20
+  xpos 3700
+  ypos -600
+  bdwidth 940
+  bdheight 920
+ }
+ BackdropNode {
+  inputs 0
+  name BD_image
+  tile_color 0x4d6e8cff
+  label "<font face=\"Bitstream Vera Sans\" size=4>01 IMAGE</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Concept, edit and upscale</i></font>"
+  note_font_size 20
+  xpos -4600
+  ypos -1800
+  bdwidth 940
+  bdheight 920
+ }
+ BackdropNode {
+  inputs 0
+  name BD_video
+  tile_color 0x4d6e8cff
+  label "<font face=\"Bitstream Vera Sans\" size=4>02 VIDEO</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Image to video and interpolation</i></font>"
+  note_font_size 20
+  xpos -4600
+  ypos 200
+  bdwidth 940
+  bdheight 920
+ }
+ Group {
+  inputs 0
+  name TextToImage1
+  tile_color 0xce7567ff
+  xpos -4197
+  ypos -1342
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Output {
+   inputs 0
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage1Backup
+  xpos 403
+  ypos -2048
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage1Backup1
+  xpos -2736
+  ypos -1351
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage1Backup2
+  xpos 643
+  ypos -359
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage1Backup3
+  xpos -137
+  ypos -1500
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage1Backup4
+  xpos 1078
+  ypos 497
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Reference
+  xpos -167
+  ypos 164
+ }
+set N9a297c0 [stack 0]
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage1Read
+  tile_color 0xce7567ff
+  xpos -3840
+  ypos -1468
+ }
+ Grade {
+  name ConceptGrade
+  xpos -4327
+  ypos -1380
+ }
+ Group {
+  inputs 2
+  name Flux2Edit1
+  tile_color 0xce7567ff
+  xpos -4329
+  ypos -1423
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Input {
+   inputs 0
+   name input2
+   xpos 110
+   number 1
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Flux2Edit1Backup
+  xpos 1978
+  ypos 1237
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Flux2Edit1Backup1
+  xpos 2983
+  ypos -567
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Flux2Edit1Backup2
+  xpos 663
+  ypos -804
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Flux2Edit1Backup3
+  xpos -1203
+  ypos 1354
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Flux2Edit1Read
+  tile_color 0xce7567ff
+  xpos -3916
+  ypos -1463
+ }
+ Group {
+  name Upscale1
+  tile_color 0xce7567ff
+  xpos -4320
+  ypos -1707
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup4
+  xpos 364
+  ypos 1670
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup5
+  xpos 1224
+  ypos -1023
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup6
+  xpos -485
+  ypos 251
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup7
+  xpos 1809
+  ypos 1661
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup8
+  xpos 254
+  ypos -1388
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup9
+  xpos 2988
+  ypos 808
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Read
+  tile_color 0xce7567ff
+  xpos -4147
+  ypos -1527
+ }
+set N9cd4950 [stack 0]
+ Reformat {
+  name VideoFormat
+  xpos -1861
+  ypos -37
+ }
+ Group {
+  name ImageToVideo1
+  tile_color 0xce7567ff
+  xpos -4170
+  ypos 554
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup
+  xpos -1772
+  ypos 590
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup1
+  xpos -2433
+  ypos 1059
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup3
+  xpos 2121
+  ypos 1289
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup4
+  xpos 822
+  ypos 104
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup5
+  xpos 2058
+  ypos -925
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup6
+  xpos -371
+  ypos -519
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup7
+  xpos 2502
+  ypos 80
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Restored
+  xpos -2876
+  ypos -2021
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Restored1
+  xpos 264
+  ypos 1194
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Read
+  tile_color 0xce7567ff
+  xpos -4024
+  ypos 412
+ }
+ Group {
+  name VideoUpscale1
+  tile_color 0xce7567ff
+  xpos -4278
+  ypos 885
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name VideoUpscale1Backup
+  xpos 1493
+  ypos -1087
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name VideoUpscale1Read
+  tile_color 0xce7567ff
+  xpos -4517
+  ypos 532
+ }
+ Group {
+  name Interpolate1
+  tile_color 0xce7567ff
+  xpos -4083
+  ypos 786
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Backup
+  xpos 575
+  ypos -965
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Backup1
+  xpos -623
+  ypos -2123
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Backup2
+  xpos -2605
+  ypos -1877
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Backup3
+  xpos 2292
+  ypos 321
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Backup4
+  xpos -2013
+  ypos -2140
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Backup5
+  xpos 2143
+  ypos 2045
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Backup6
+  xpos -2521
+  ypos -1885
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Plate
+  xpos 1490
+  ypos -1577
+ }
+set N9a95b80 [stack 0]
+ Reformat {
+  name PlateFormat
+  xpos -2290
+  ypos 1980
+ }
+ Grade {
+  name PlateGrade
+  xpos -184
+  ypos 1018
+ }
+set N9af5ac0 [stack 0]
+ Group {
+  name Depth1
+  tile_color 0xce7567ff
+  xpos 1217
+  ypos -2132
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+push $N9af5ac0
+ Group {
+  name Segment1
+  tile_color 0xce7567ff
+  xpos 2863
+  ypos 1479
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Segment1Backup
+  xpos -2462
+  ypos -1974
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Segment1Backup1
+  xpos 2986
+  ypos -622
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Segment1Backup2
+  xpos -894
+  ypos 1894
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Segment1Read
+  tile_color 0xce7567ff
+  xpos 27
+  ypos -311
+ }
+ Blur {
+  name MaskSoften
+  xpos -2818
+  ypos -1161
+ }
+set Na260380 [stack 0]
+ Invert {
+  name MaskInvert
+  xpos -1403
+  ypos -1277
+ }
+push $N9af5ac0
+ Group {
+  inputs 2
+  name Inpaint1
+  tile_color 0xce7567ff
+  xpos -1645
+  ypos -1925
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Input {
+   inputs 0
+   name input2
+   xpos 110
+   number 1
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup
+  xpos -1171
+  ypos -548
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup1
+  xpos -1335
+  ypos 2160
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup2
+  xpos -1005
+  ypos 531
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup3
+  xpos -1141
+  ypos -2192
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup4
+  xpos 2088
+  ypos -1256
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup5
+  xpos 2774
+  ypos -133
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup6
+  xpos -421
+  ypos -306
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup7
+  xpos 2613
+  ypos 1197
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup8
+  xpos -2546
+  ypos 438
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup9
+  xpos 375
+  ypos 211
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup10
+  xpos 1715
+  ypos -863
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Backup11
+  xpos -640
+  ypos 1138
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Depth1Read
+  tile_color 0xce7567ff
+  xpos -1761
+  ypos -772
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Inpaint1Read
+  tile_color 0xce7567ff
+  xpos 2306
+  ypos 899
+ }
+ Group {
+  inputs 2
+  name Relight1
+  tile_color 0xce7567ff
+  xpos 2518
+  ypos -1249
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Input {
+   inputs 0
+   name input2
+   xpos 110
+   number 1
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Relight1Backup
+  xpos 99
+  ypos 1164
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Relight1Backup1
+  xpos 1095
+  ypos -1979
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Relight1Backup2
+  xpos 2391
+  ypos 461
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Relight1Backup3
+  xpos 189
+  ypos -1079
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Relight1Backup4
+  xpos -1768
+  ypos -805
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Relight1Backup5
+  xpos -179
+  ypos 1657
+ }
+push $N9a297c0
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Relight1Read
+  tile_color 0xce7567ff
+  xpos 562
+  ypos -1769
+ }
+ Group {
+  inputs 2
+  name StyleTransfer1
+  tile_color 0xce7567ff
+  xpos 307
+  ypos 2007
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Input {
+   inputs 0
+   name input2
+   xpos 110
+   number 1
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup
+  xpos -1375
+  ypos 1689
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup1
+  xpos -2636
+  ypos 1428
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup2
+  xpos -1181
+  ypos -283
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup3
+  xpos 650
+  ypos -778
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup4
+  xpos 2310
+  ypos 1998
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup5
+  xpos 2344
+  ypos 583
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup6
+  xpos -1631
+  ypos -760
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup7
+  xpos -2744
+  ypos 1533
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup8
+  xpos -2567
+  ypos 1598
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup9
+  xpos 2664
+  ypos 356
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup10
+  xpos -2555
+  ypos -1331
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup11
+  xpos -527
+  ypos -297
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup12
+  xpos -377
+  ypos -407
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup13
+  xpos -2041
+  ypos -638
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup14
+  xpos 2754
+  ypos -852
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup15
+  xpos 2880
+  ypos -547
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup16
+  xpos -2123
+  ypos -149
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup17
+  xpos -396
+  ypos 758
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup18
+  xpos -2928
+  ypos -976
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup19
+  xpos 29
+  ypos -654
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup20
+  xpos -1126
+  ypos 1345
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup21
+  xpos -1198
+  ypos -152
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Backup22
+  xpos -938
+  ypos 553
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Interpolate1Read
+  tile_color 0xce7567ff
+  xpos -3925
+  ypos 912
+ }
+set Na06e6a0 [stack 0]
+ Group {
+  name Matte1
+  tile_color 0xce7567ff
+  xpos -382
+  ypos 1008
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Matte1Backup
+  xpos -1284
+  ypos -1268
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Matte1Backup1
+  xpos -1671
+  ypos -1604
+ }
+push $N9af5ac0
+ Group {
+  name Denoise1
+  tile_color 0xce7567ff
+  xpos 2372
+  ypos -98
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Denoise1Backup
+  xpos -1179
+  ypos -527
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Denoise1Backup2
+  xpos -745
+  ypos 806
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Denoise1Backup3
+  xpos 2395
+  ypos 411
+ }
+ Group {
+  inputs 0
+  name TextToImage2
+  tile_color 0xce7567ff
+  xpos -2447
+  ypos 147
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Output {
+   inputs 0
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup
+  xpos 2232
+  ypos 575
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup1
+  xpos 454
+  ypos 793
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup2
+  xpos -1990
+  ypos 804
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup3
+  xpos -637
+  ypos -1186
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup4
+  xpos 2068
+  ypos 637
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup5
+  xpos -1920
+  ypos 2121
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup6
+  xpos 2757
+  ypos -767
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup7
+  xpos 1174
+  ypos -2072
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup8
+  xpos 616
+  ypos -286
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Backup9
+  xpos -407
+  ypos -463
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToImage2Read
+  tile_color 0xce7567ff
+  xpos 2188
+  ypos -1329
+ }
+ Group {
+  name Outpaint1
+  tile_color 0xce7567ff
+  xpos 572
+  ypos -485
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Outpaint1Restored
+  xpos 646
+  ypos 890
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Outpaint1Restored1
+  xpos 1363
+  ypos 2007
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Outpaint1Restored2
+  xpos 2048
+  ypos -1710
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Outpaint1Restored3
+  xpos -1350
+  ypos -196
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Outpaint1Restored4
+  xpos 719
+  ypos 721
+ }
+ Group {
+  inputs 0
+  name TextToVideo1
+  tile_color 0xce7567ff
+  xpos -401
+  ypos 1956
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Output {
+   inputs 0
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup
+  xpos 1559
+  ypos -424
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup1
+  xpos -918
+  ypos 1927
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup2
+  xpos -1100
+  ypos -322
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup3
+  xpos 2885
+  ypos -482
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup4
+  xpos -1010
+  ypos -175
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup5
+  xpos 2139
+  ypos -517
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup6
+  xpos 878
+  ypos 295
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup7
+  xpos -2654
+  ypos -1328
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Backup8
+  xpos 479
+  ypos -1022
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Denoise1Read
+  tile_color 0xce7567ff
+  xpos -2403
+  ypos -1354
+ }
+ Group {
+  name Detailer1
+  tile_color 0xce7567ff
+  xpos -2914
+  ypos 20
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Detailer1Backup
+  xpos 251
+  ypos 326
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Detailer1Backup1
+  xpos -2438
+  ypos -163
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Detailer1Backup2
+  xpos -2258
+  ypos -1874
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Detailer1Restored
+  xpos -2089
+  ypos 250
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Detailer1Restored1
+  xpos -1544
+  ypos -794
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Detailer1Restored2
+  xpos 120
+  ypos 394
+ }
+push $N9a95b80
+ Group {
+  name CleanPlate1
+  tile_color 0xce7567ff
+  xpos -1759
+  ypos 1576
+  addUserKnob {20 User}
+  addUserKnob {26 comfyui_gizmo l ComfyUIGizmo +HIDDEN T "This knob only allows the read and backup to be outside the gizmo !"}
+ }
+  Input {
+   inputs 0
+   name input1
+   xpos 0
+  }
+  Output {
+   name Output1
+   xpos 0
+   ypos 100
+  }
+ end_group
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CleanPlate1Backup
+  xpos 6
+  ypos -936
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CleanPlate1Backup1
+  xpos -2806
+  ypos -1853
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CleanPlate1Backup2
+  xpos 1171
+  ypos 1105
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CleanPlate1Backup3
+  xpos -1665
+  ypos 1175
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CleanPlate1Backup4
+  xpos -2981
+  ypos -1471
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CleanPlate1Backup5
+  xpos 1181
+  ypos 1055
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Detailer1Read
+  tile_color 0xce7567ff
+  xpos 1741
+  ypos 577
+ }
+push $Na260380
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Denoise1Backup1
+  xpos -1949
+  ypos -1866
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Outpaint1Read
+  tile_color 0xce7567ff
+  xpos -1262
+  ypos 1081
+ }
+ Blur {
+  name SkyBlur
+  xpos 2783
+  ypos 1292
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Matte1Read
+  tile_color 0xce7567ff
+  xpos 781
+  ypos 246
+ }
+push $Na06e6a0
+ Copy {
+  inputs 2
+  name MatteCopy
+  xpos 3944
+  ypos -396
+ }
+ Premult {
+  name MattePremult
+  xpos 4446
+  ypos -152
+ }
+ Transform {
+  name ForegroundMove
+  xpos 3990
+  ypos -389
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name StyleTransfer1Read
+  tile_color 0xce7567ff
+  xpos -2295
+  ypos 461
+ }
+ Grade {
+  name StyleGrade
+  xpos 3963
+  ypos 79
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name CleanPlate1Read
+  tile_color 0xce7567ff
+  xpos -1677
+  ypos -1277
+ }
+ Merge2 {
+  inputs 2
+  name StyleOverClean
+  xpos 4273
+  ypos 99
+ }
+ Merge2 {
+  inputs 2
+  name ForegroundOver
+  xpos 4050
+  ypos -488
+ }
+ Merge2 {
+  inputs 2
+  operation under
+  name SkyUnder
+  xpos -1461
+  ypos 386
+ }
+ Keymix {
+  inputs 3
+  name DenoiseMix
+  xpos -1385
+  ypos -1356
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  name DetailPlus
+  xpos 2949
+  ypos -150
+ }
+ ColorCorrect {
+  name FinalLook
+  xpos -755
+  ypos -2066
+ }
+ Write {
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  ocioColorspace scene_linear
+  display default
+  view sRGB
+  name WriteFinal
+  xpos 2298
+  ypos -1509
+ }
+push $N9cd4950
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup3
+  xpos 1193
+  ypos -399
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup2
+  xpos -556
+  ypos 79
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup1
+  xpos -1392
+  ypos 1260
+ }
+ Text2 {
+  font_size_toolbar 100
+  font_width_toolbar 100
+  font_height_toolbar 100
+  transforms {{0 2}
+    }
+  group_animations {{0} imported: 0 selected: 0 items: "root transform/"}
+  animation_layers {{1 11 1024 778 0 0 1 1 0 0 0 0}
+    }
+  name LabelB
+  xpos -2297
+  ypos -2127
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name Upscale1Backup
+  xpos 342
+  ypos 2088
+ }
+ Text2 {
+  font_size_toolbar 100
+  font_width_toolbar 100
+  font_height_toolbar 100
+  transforms {{0 2}
+    }
+  group_animations {{0} imported: 0 selected: 0 items: "root transform/"}
+  animation_layers {{1 11 1024 778 0 0 1 1 0 0 0 0}
+    }
+  name LabelA
+  xpos -233
+  ypos 92
+ }
+ ContactSheet {
+  inputs 5
+  name VersionSheet
+  xpos 1657
+  ypos -35
+ }
+ Write {
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  ocioColorspace scene_linear
+  display default
+  view sRGB
+  name WriteVersions
+  xpos 1598
+  ypos 2171
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name ImageToVideo1Backup2
+  xpos -1663
+  ypos 1200
+ }
+ Read {
+  inputs 0
+  in_colorspace scene_linear
+  out_colorspace scene_linear
+  name TextToVideo1Read
+  tile_color 0xce7567ff
+  xpos -572
+  ypos 2150
+ }
+ Dissolve {
+  inputs 2
+  name VideoCompare
+  xpos 1450
+  ypos -1129
+ }
+ Reformat {
+  name CompareFormat
+  xpos 697
+  ypos -498
+ }
+ StickyNote {
+  inputs 0
+  name NoteStyle
+  label "Pick the best of 23 versions"
+  note_font_size 14
+  xpos 447
+  ypos 1977
+ }
+ StickyNote {
+  inputs 0
+  name NoteSheet
+  label "Compare upscale versions"
+  note_font_size 14
+  xpos 1427
+  ypos -25
+ }
+ StickyNote {
+  inputs 0
+  name NoteVideo
+  label "Unused in the comp"
+  note_font_size 14
+  xpos -281
+  ypos 1996
+ }
+end_group
