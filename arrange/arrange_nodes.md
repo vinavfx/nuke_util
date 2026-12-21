@@ -77,8 +77,9 @@ Desde este directorio: `python3 save_arrange_case.py /ruta/al/flujo.nk`. Para el
   display virtual, ordena el interior de cada Group y captura el Node Graph real antes y después. Guarda en `benchmark_output/` las imágenes
   `_before.png` y `_after.png`, `benchmark_after.nk`, `report.json` y `nuke.log`. `benchmark_capture.py` se ejecuta dentro de Nuke y
   `benchmark_metrics.py` calcula las métricas.
-- Falla si cambian las conexiones o quedan solapamientos, conexiones diagonales (salvo en nodos con cuatro o más entradas) o conexiones que
-  atraviesan nodos. Informa además cruces, área por nodo, tiempo, retención de miembros de backdrops y de anclas de StickyNotes.
+- Falla si cambian las conexiones, si un segundo ordenado mueve algún nodo o quedan solapamientos, conexiones diagonales (salvo en nodos con
+  cuatro o más entradas) o conexiones que atraviesan nodos. Informa además cruces, área por nodo, tiempo, retención de miembros de backdrops
+  y de anclas de StickyNotes.
 
 ## Viewer e importación
 
