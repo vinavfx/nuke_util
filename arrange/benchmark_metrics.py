@@ -149,6 +149,21 @@ def count_overlaps(nodes):
     return sum(rects_overlap(first, second) for first, second in pairs)
 
 
+def encloses(outer, inner):
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and (
+        inner[2] <= outer[2] and inner[3] <= outer[3]
+    )
+
+
+def count_backdrop_overlaps(backdrops):
+    pairs = itertools.combinations(backdrops.values(), 2)
+    return sum(
+        rects_overlap(first, second)
+        and not (encloses(first, second) or encloses(second, first))
+        for first, second in pairs
+    )
+
+
 def fan_targets(segments):
     counts = {}
     for _, target, _, _ in segments:
@@ -207,6 +222,7 @@ def measure(state):
         "dots": len(nodes) - len(process),
         "backdrops": len(state["backdrops"]),
         "overlaps": count_overlaps(nodes),
+        "backdrop_overlaps": count_backdrop_overlaps(state["backdrops"]),
         "diagonal_links": count_diagonals(segments),
         "crossings": count_crossings(segments),
         "links_through_nodes": count_links_through_nodes(segments, nodes),
@@ -277,7 +293,8 @@ def verdict(before, after, metrics):
     problems = []
     if before["edges"] != after["edges"]:
         problems.append("connections changed")
-    for key in ("overlaps", "diagonal_links", "links_through_nodes"):
+    keys = ("overlaps", "backdrop_overlaps", "diagonal_links", "links_through_nodes")
+    for key in keys:
         if metrics[key]:
             problems.append("{} {}".format(metrics[key], key.replace("_", " ")))
     return problems

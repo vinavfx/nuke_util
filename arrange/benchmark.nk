@@ -18690,3 +18690,324 @@ Write {
  ypos 2700
 }
 end_group
+Group {
+inputs 0
+name B28_keying_backdrops
+xpos 1260
+ypos 160
+}
+BackdropNode {
+ inputs 0
+ name BD_01_Inputs
+ tile_color 0x5a5a5aff
+ label "<font face=\"Bitstream Vera Sans\" size=4>01 PLATE</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Entrada del croma</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 495
+ ypos -518
+ bdwidth 160
+ bdheight 152
+}
+BackdropNode {
+ inputs 0
+ name BD_02_KeyPrep
+ tile_color 0x4d6e8cff
+ label "<font face=\"Bitstream Vera Sans\" size=4>02 KEY PREP</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Denoise solo para extraer</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 825
+ ypos -622
+ bdwidth 160
+ bdheight 152
+}
+BackdropNode {
+ inputs 0
+ name BD_03_Core
+ tile_color 0x3f7f4fff
+ label "<font face=\"Bitstream Vera Sans\" size=4>03 CORE MATTE</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Keylight duro + erode</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 1045
+ ypos -324
+ bdwidth 160
+ bdheight 202
+}
+BackdropNode {
+ inputs 0
+ name BD_04_Edge
+ tile_color 0x5f8f3fff
+ label "<font face=\"Bitstream Vera Sans\" size=4>04 EDGE MATTE</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>IBK para detalle y pelo</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 715
+ ypos -466
+ bdwidth 270
+ bdheight 152
+}
+BackdropNode {
+ inputs 0
+ name BD_05_Matte
+ tile_color 0x7f7f3fff
+ label "<font face=\"Bitstream Vera Sans\" size=4>05 MATTE FINAL</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Combina + garbage + clamp</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 715
+ ypos -286
+ bdwidth 270
+ bdheight 330
+}
+BackdropNode {
+ inputs 0
+ name BD_06_Despill
+ tile_color 0x8c5a8cff
+ label "<font face=\"Bitstream Vera Sans\" size=4>06 DESPILL</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Quita verde y recupera luma</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 199
+ ypos -376
+ bdwidth 456
+ bdheight 260
+}
+BackdropNode {
+ inputs 0
+ name BD_07_FG
+ tile_color 0x8c6e4dff
+ label "<font face=\"Bitstream Vera Sans\" size=4>07 FOREGROUND</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Alpha + color + premult</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 495
+ ypos -120
+ bdwidth 160
+ bdheight 228
+}
+BackdropNode {
+ inputs 0
+ name BD_08_BG
+ tile_color 0x4d5a8cff
+ label "<font face=\"Bitstream Vera Sans\" size=4>08 BACKGROUND</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Fondo + color</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 275
+ ypos 170
+ bdwidth 160
+ bdheight 190
+}
+BackdropNode {
+ inputs 0
+ name BD_09_Comp
+ tile_color 0x8c4d4dff
+ label "<font face=\"Bitstream Vera Sans\" size=4>09 LIGHTWRAP + COMP</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Luz del fondo y merge final</i></font>"
+ note_font Verdana
+ note_font_size 20
+ xpos 495
+ ypos 118
+ bdwidth 236
+ bdheight 268
+}
+Input {
+ inputs 0
+ name BG
+ label Fondo
+ xpos 315
+ ypos 250
+ number 1
+}
+Grade {
+ name BG_Grade
+ label "Color BG"
+ xpos 315
+ ypos 288
+}
+set B28BGGrade [stack 0]
+Dot {
+ name Dot3
+ label "\[value input.name]"
+ xpos 679
+ ypos 208
+ hide_input true
+}
+push 0
+Roto {
+ output alpha
+ name GARBAGE_Roto
+ label "Dibujar garbage matte"
+ xpos 755
+ ypos -90
+}
+Input {
+ inputs 0
+ name PLATE
+ label "Plate croma"
+ xpos 535
+ ypos -438
+}
+set B28Plate [stack 0]
+Median {
+ size 2
+ ignore_top_line false
+ name KEYPREP_Median
+ label "Reduce ruido solo para la key"
+ xpos 865
+ ypos -542
+ hide_input true
+}
+set B28Median [stack 0]
+OFXuk.co.thefoundry.keylight.keylight_v201 {
+ show "Final Result"
+ unPreMultiply false
+ screenColour {0.1 0.6 0.15}
+ name CORE_Keylight
+ label "Core matte (duro)"
+ xpos 1085
+ ypos -244
+ hide_input true
+}
+FilterErode {
+ channels alpha
+ size 2
+ name CORE_Erode
+ label "Encoge el core"
+ xpos 1085
+ ypos -206
+}
+push $B28Median
+IBKColourV3 {
+ name EDGE_IBKColour
+ label "Clean plate del croma"
+ xpos 755
+ ypos -386
+ hide_input true
+ screen_type green
+}
+push $B28Median
+IBKGizmoV3 {
+ inputs 2
+ name EDGE_IBKGizmo
+ label "Edge matte (detalle, pelo)"
+ xpos 865
+ ypos -386
+}
+Merge2 {
+ inputs 2
+ operation max
+ bbox B
+ output alpha
+ name MATTE_Combine
+ label "Core + Edge"
+ xpos 865
+ ypos -206
+}
+Merge2 {
+ inputs 2
+ operation multiply
+ bbox B
+ output alpha
+ name MATTE_Garbage
+ label "Activar al dibujar el roto"
+ xpos 865
+ ypos -90
+ disable true
+}
+Clamp {
+ channels alpha
+ name MATTE_Clamp
+ label "Alpha final 0-1"
+ xpos 865
+ ypos -40
+}
+push $B28Plate
+Expression {
+ expr0 r
+ expr1 g>(r+b)/2?(r+b)/2:g
+ expr2 b
+ name DESPILL_Green
+ label "Despill verde (media R+B)"
+ xpos 535
+ ypos -296
+}
+set B28Despill [stack 0]
+Dot {
+ name Dot2
+ label "\[value input.name]"
+ xpos 239
+ ypos -216
+ hide_input true
+}
+push $B28Plate
+Dot {
+ name Dot1
+ label "\[value input.name]"
+ xpos 349
+ ypos -294
+ hide_input true
+}
+Merge2 {
+ inputs 2
+ operation from
+ bbox B
+ output rgb
+ name SPILL_Map
+ label "Spill eliminado"
+ xpos 315
+ ypos -226
+}
+Saturation {
+ saturation 0
+ name SPILL_Luma
+ label "Spill a luminancia"
+ xpos 315
+ ypos -188
+}
+push $B28Despill
+Merge2 {
+ inputs 2
+ operation plus
+ bbox B
+ output rgb
+ name DESPILL_LumaRestore
+ label "Recupera luminancia"
+ xpos 535
+ ypos -188
+}
+Copy {
+ inputs 2
+ from0 rgba.alpha
+ to0 rgba.alpha
+ name FG_CopyAlpha
+ label "Alpha de la key"
+ xpos 535
+ ypos -40
+}
+Grade {
+ name FG_Grade
+ label "Color FG"
+ xpos 535
+ ypos 10
+}
+Premult {
+ name FG_Premult
+ xpos 535
+ ypos 48
+}
+LightWrap {
+ inputs 2
+ name LIGHTWRAP
+ label "Luz del fondo sobre bordes"
+ xpos 535
+ ypos 198
+}
+push $B28BGGrade
+Merge2 {
+ inputs 2
+ bbox B
+ name COMP_Over
+ label "FG over BG"
+ xpos 535
+ ypos 288
+}
+Output {
+ name OUT
+ xpos 535
+ ypos 326
+}
+end_group

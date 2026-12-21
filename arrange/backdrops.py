@@ -183,7 +183,7 @@ def fit_backdrop(backdrop, bounds):
     backdrop["note_font_size"].setValue(BACKDROP_FONT_SIZE)
 
 
-def choose_clusters(records):
+def choose_clusters(records, avoid_overlap):
     clusters = [(record, largest_cluster(record[1])) for record in records]
     clusters.sort(key=lambda item: (len(item[1]), item[0][0].fullName()))
     placed = {}
@@ -192,9 +192,9 @@ def choose_clusters(records):
         backdrop, nested, inner = record[0], record[2], record[3]
         others = [bounds for key, bounds in placed.items() if key not in nested]
         header = label_height(backdrop)
-        cluster = without_overlap(cluster, others, header)
-        if not cluster:
-            nuke.delete(backdrop)
+        if avoid_overlap:
+            cluster = without_overlap(cluster, others, header)
+        if len(cluster) < MIN_BACKDROP_NODES:
             continue
         children = [placed[key] for key in inner if key in placed]
         placed[backdrop] = fitted_bounds(cluster, children, header)
@@ -245,14 +245,22 @@ def push_options(rect, box, content):
     return options
 
 
-def find_conflict(chosen, boxes, nodes):
+def are_nested(first, second, owned):
+    return owned[first] <= owned[second] or owned[second] <= owned[first]
+
+
+def find_conflict(chosen, boxes, nodes, separate_boxes):
     owned = owned_nodes(chosen)
     for backdrop, _, _ in chosen:
         box = boxes[backdrop]
         content = content_bounds(box, label_height(backdrop))
         free = [node for node in nodes if node not in owned[backdrop]]
-        for node in free:
-            rect = node_bounds(node)
+        siblings = [
+            boxes[other]
+            for other, _, _ in chosen
+            if separate_boxes and not are_nested(backdrop, other, owned)
+        ]
+        for rect in [node_bounds(node) for node in free] + siblings:
             if rects_overlap(rect, expand(box, BACKDROP_MARGIN - 1)):
                 options = sorted(
                     push_options(rect, box, content),
@@ -367,22 +375,30 @@ def pushed_sector(nodes, seeds, shift):
     return sector
 
 
-def resolve_conflicts(chosen, nodes, step):
+def resolve_conflicts(chosen, nodes, step, separate_boxes):
     positions = [(node, node.xpos(), node.ypos()) for node in nodes]
     for _ in range(len(nodes) + 1):
-        conflict = find_conflict(chosen, fit_boxes(chosen), nodes)
+        boxes = fit_boxes(chosen)
+        conflict = find_conflict(chosen, boxes, nodes, separate_boxes)
         if conflict is None:
-            return
+            return True
         push_nodes(nodes, conflict, step)
     for node, x, y in positions:
         node.setXYpos(x, y)
+    return False
 
 
 def restore_backdrops(records, nodes, anchor):
-    chosen = choose_clusters(records)
     step = column_step(grid_width())
     origin = (anchor.xpos(), anchor.ypos()) if anchor else (0, 0)
-    resolve_conflicts(chosen, nodes, step)
+    chosen = choose_clusters(records, False)
+    if not resolve_conflicts(chosen, nodes, step, True):
+        chosen = choose_clusters(records, True)
+        resolve_conflicts(chosen, nodes, step, False)
+    kept = [backdrop for backdrop, _, _ in chosen]
+    for record in records:
+        if record[0] not in kept:
+            nuke.delete(record[0])
     offset_x = origin[0] - anchor.xpos() if anchor else 0
     offset_y = origin[1] - anchor.ypos() if anchor else 0
     if offset_x or offset_y:

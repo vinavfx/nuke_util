@@ -69,7 +69,7 @@ Desde este directorio: `python3 save_arrange_case.py /ruta/al/flujo.nk`. Para el
 
 ## Benchmark
 
-- `benchmark.nk` contiene un Group por flujo de referencia (`B01_…` a `B27_…`): DasGrain, Video y RefineRelighting (contenido del gizmo
+- `benchmark.nk` contiene un Group por flujo de referencia (`B01_…` a `B28_…`): DasGrain, Video y RefineRelighting (contenido del gizmo
   fuera de su Group original), scripts reales descargados de GitHub, versiones desordenadas y casos inventados.
 - Ejecutar desde este directorio: `python3 benchmark.py [nombres]` (requiere `NUKE_EXECUTABLE` y `Xvfb`). Abre Nuke con interfaz en un
   display virtual, ordena el interior de cada Group y captura el Node Graph real antes y después. Guarda en `benchmark_output/` las imágenes
