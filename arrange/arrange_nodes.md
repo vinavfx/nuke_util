@@ -5,7 +5,9 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
 
 ## Alcance y seguridad
 
-- Ordenado determinista, sin IA ni azar.
+- Ordenado determinista, sin IA ni azar, e idempotente: ordenar de nuevo no mueve nada. Los desempates del árbol usan nombres, no
+  posiciones, y la colocación de backdrops se repite sobre el mismo layout hasta que la pertenencia deducida de sus cajas coincide con la
+  usada.
 - Ordenar solo los nodos indicados; desde el menú, la selección o, si está vacía, el contexto actual.
 - Conservar las conexiones lógicas. Eliminar los Dots incluidos reconectando sus extremos y crear únicamente los Dots necesarios. No crear
   nodos de proceso.

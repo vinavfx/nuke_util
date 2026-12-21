@@ -15,6 +15,7 @@ from .model import (
     BACKDROP_MARGIN,
     BACKDROP_PADDING,
     DESCRIPTION_FONT_SIZE,
+    EXCLUDED_CLASSES,
     LABEL_FONT,
     MIN_BACKDROP_NODES,
     ROW_UNIT,
@@ -33,6 +34,8 @@ from .model import (
 from .layout import (
     rects_overlap,
 )
+
+MAX_MEMBERSHIP_ROUNDS = 8
 
 
 def node_bounds(node):
@@ -388,7 +391,29 @@ def resolve_conflicts(chosen, nodes, step, separate_boxes):
     return False
 
 
+def membership(records):
+    return {
+        record[0]: (frozenset(record[1]), frozenset(record[3])) for record in records
+    }
+
+
 def restore_backdrops(records, nodes, anchor):
+    layout = [(node, node.xpos(), node.ypos()) for node in nodes]
+    members = [node for node in nodes if node.Class() not in EXCLUDED_CLASSES]
+    restored = []
+    for round_index in range(MAX_MEMBERSHIP_ROUNDS):
+        if round_index:
+            for node, x, y in layout:
+                node.setXYpos(x, y)
+        expected = membership(records)
+        restored = place_backdrops(records, nodes, anchor)
+        records = record_backdrops(restored, members)
+        if membership(records) == expected:
+            break
+    return restored
+
+
+def place_backdrops(records, nodes, anchor):
     step = column_step(grid_width())
     origin = (anchor.xpos(), anchor.ypos()) if anchor else (0, 0)
     chosen = choose_clusters(records, False)

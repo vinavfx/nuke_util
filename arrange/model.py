@@ -151,7 +151,7 @@ class Slots(object):
 
 class Graph(object):
     def __init__(self, nodes):
-        self.nodes = sorted(nodes, key=position_key)
+        self.nodes = sorted(nodes, key=structural_key)
         members = {node: node for node in self.nodes}
         self.inputs = {node: [] for node in self.nodes}
         self.consumers = {node: [] for node in self.nodes}
@@ -225,7 +225,6 @@ class Forest(object):
             key=lambda root: (
                 root is self.principal,
                 sizes[root],
-                root.ypos(),
                 root.fullName(),
             ),
             reverse=True,
@@ -438,8 +437,8 @@ def related_pairs(nodes):
             yield node, reads[written_file(node)]
 
 
-def position_key(node):
-    return node.xpos(), node.ypos(), node.fullName()
+def structural_key(node):
+    return node.fullName()
 
 
 def hides_inputs(node):
