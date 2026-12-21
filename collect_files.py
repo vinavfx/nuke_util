@@ -176,7 +176,7 @@ def get_asset_category(filename, sequence):
             type_name = "stocks"
         else:
             type_name = "videos"
-    elif ext in ["obj", "abc", "fbx"]:
+    elif ext in ["obj", "abc", "fbx", "glb", "gltf"]:
         type_name = "geo"
     elif ext in ["cube", "3dl", "cdl", "cc"]:
         type_name = "lut"
