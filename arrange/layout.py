@@ -28,6 +28,7 @@ from .model import (
     VIRTUAL_INDEX,
     column_step,
     connected_inputs,
+    is_gizmo,
     is_tight_link,
     main_output,
     mask_input_index,
@@ -127,9 +128,10 @@ def commit_balance(slots, balance, weights):
         balance[side] += weights.get(child, 1)
 
 
-def insert_elbow(key, link, children, slots, weights):
+def insert_elbow(key, link, children, slots, weights, lifted):
     parent, index, side = link
     elbow = RouteDot(key, parent, index)
+    elbow.lifted = lifted
     children[parent] = [
         (item_index, elbow if item is key else item)
         for item_index, item in children[parent]
@@ -158,8 +160,9 @@ def compute_slots(root, children):
         key, blocked, link, balance = stack.pop()
         items = children.get(key, [])
         current = assign_slots(key, items, blocked, balance, weights)
-        if current.extras and blocked:
-            insert_elbow(key, link, children, slots, weights)
+        lifted = is_gizmo_read(items)
+        if blocked and (current.extras or lifted):
+            insert_elbow(key, link, children, slots, weights, lifted)
             current = assign_slots(key, items, 0, balance, weights)
         commit_balance(current, balance, weights)
         slots[key] = current
@@ -171,6 +174,10 @@ def compute_slots(root, children):
         for child in current.extras + current.fan + current.stacks:
             stack.append((child, 0, None, new_balance()))
     return slots
+
+
+def is_gizmo_read(items):
+    return any(index == VIRTUAL_INDEX and is_gizmo(child) for index, child in items)
 
 
 def child_index(children, parent, child):
@@ -305,11 +312,18 @@ def layout_trunk(key, contour, trunk, contours, relative, clear_exit=False):
     if trunk is None:
         return
     start = -1 if is_tight_link(trunk, key) else -NORMAL_ROWS
+    if isinstance(key, RouteDot) and key.lifted:
+        start -= extra_height_rows(trunk)
     if clear_exit:
         start = min(start, -max(contours[trunk]) - NORMAL_ROWS)
     shift = trunk_shift(contour, contours[trunk], start)
     attach_child(trunk, 0.0, shift, contour, contours, relative)
     reserve_link(contour, shift, 0.0)
+
+
+def extra_height_rows(key):
+    extra = (node_size(key)[1] - DEFAULT_NODE_SIZE[1]) / 2.0
+    return max(int(math.ceil(extra / ROW_UNIT - 1e-9)), 0)
 
 
 def layout_inputs(key, contour, slots, contours, relative, step):

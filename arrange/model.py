@@ -131,7 +131,7 @@ class HiddenDot(object):
 
 
 class RouteDot(HiddenDot):
-    pass
+    lifted = False
 
 
 class ReadStack(object):

@@ -40,6 +40,8 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
 ## Relaciones y nodos sueltos
 
 - Mantener juntos los gizmos ComfyUI y sus Reads relacionados mediante enlaces virtuales, sin modificar conexiones reales ni crear ciclos.
+- Si el Read de un gizmo entra por un lado (izquierdo o derecho), subirlo según su altura y unirlo con un Dot visible en la fila del
+  destino.
 - Colocar Backups y Restored a la derecha: máximo diez por fila, 100 px en horizontal y alto del Read más 20 px en vertical.
 - Anclar cada StickyNote al nodo más cercano antes de ordenar y recolocarla junto a él, conservando su lado. Nunca debe quedar sobre un
   nodo; en lo posible no tapa conexiones y, después, su ancla sigue siendo el nodo más cercano.
