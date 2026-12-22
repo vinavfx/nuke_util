@@ -34,7 +34,7 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
   quedan menos de dos. Distancia de agrupación: 150 px.
 - Respetar los anidados y apartar nodos ajenos cuando sea posible, desplazando sectores (unidos por enlaces visibles o virtuales) sin romper
   las alineaciones. Si los desplazamientos no convergen, descartarlos.
-- Unificar etiquetas al formato de la skill `workflow-to-gizmo` (título `size=4` y descripción opcional `size=1` en cursiva, Bitstream Vera
+- Unificar etiquetas al formato de la skill `workflow-to-gizmo` (título `size=3` y descripción opcional `size=1` en cursiva, Bitstream Vera
   Sans), fuente 20, margen interior de 40 px más una línea de cabecera por línea de etiqueta y separación exterior de 30 px.
 
 ## Relaciones y nodos sueltos

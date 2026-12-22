@@ -36,6 +36,7 @@ from .model import (
 )
 
 MAX_MEMBERSHIP_ROUNDS = 8
+MAX_PUSHES_PER_NODE = 4
 
 bounds_cache = {}
 
@@ -445,7 +446,7 @@ def touched_nodes(nodes, sector, moved):
 def push_until_clear(chosen, nodes, step, separate_boxes):
     conflicts = Conflicts(chosen, nodes)
     boxes = fit_boxes(chosen)
-    for _ in range(len(nodes) + 1):
+    for _ in range(MAX_PUSHES_PER_NODE * len(nodes) + 1):
         conflict = find_conflict(chosen, boxes, conflicts, separate_boxes)
         if conflict is None:
             return True

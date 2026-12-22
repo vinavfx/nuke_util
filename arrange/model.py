@@ -63,7 +63,7 @@ BACKDROP_FONT_SIZE = 20
 
 LABEL_FONT = '<font face="Bitstream Vera Sans" size={}>{}</font>'
 
-TITLE_FONT_SIZE = 4
+TITLE_FONT_SIZE = 3
 
 DESCRIPTION_FONT_SIZE = 1
 
