@@ -4,10 +4,15 @@ import nuke  # type: ignore
 
 DEFAULT_NODE_WIDTH = 80
 DOT_SIZE = (12, 12)
+STICKY_CLASS = "StickyNote"
+UNDRAWN_STICKY_HEIGHT = 18
+STICKY_MARGIN = 8
+STICKY_CHARACTER_WIDTH = 0.55
 BASE_HEIGHT = 20
 LINE_HEIGHT = 12
 POSTAGE_STAMP_HEIGHT = 46
 RICH_TEXT_MARGIN = 8
+CENTER_BLOCK_HEIGHT = 14
 DEFAULT_HTML_SIZE = 3
 HTML_LINE_HEIGHTS = (8, 8, 9, 12, 14, 17, 24, 28)
 HTML_TAG = re.compile(r"<\s*(/?)\s*([a-zA-Z]+)([^>]*)>")
@@ -16,11 +21,28 @@ FONT_SIZE = re.compile(r"size\s*=\s*[\"']?([+-]?\d+)")
 
 def measure_node(node):
     width, height = node.screenWidth(), node.screenHeight()
+    if node.Class() == STICKY_CLASS and height <= UNDRAWN_STICKY_HEIGHT:
+        return estimated_sticky_size(node)
     if width > 0 and height > 0:
+        if height == unlabelled_height(node):
+            height = max(height, estimated_height(node))
         return width, height
     if node.Class() == "Dot":
         return DOT_SIZE
     return DEFAULT_NODE_WIDTH, estimated_height(node)
+
+
+def estimated_sticky_size(node):
+    lines = HTML_TAG.sub("", node["label"].value()).split("\n")
+    font_size = node["note_font_size"].value()
+    longest = max(len(line) for line in lines)
+    width = longest * font_size * STICKY_CHARACTER_WIDTH + STICKY_MARGIN
+    height = len(lines) * (font_size + 1) + STICKY_MARGIN
+    return max(DEFAULT_NODE_WIDTH, round(width)), round(height)
+
+
+def unlabelled_height(node):
+    return BASE_HEIGHT + POSTAGE_STAMP_HEIGHT * has_postage_stamp(node)
 
 
 def estimated_height(node):
@@ -79,7 +101,9 @@ def html_height(text):
         position = match.end()
         closing, tag, attributes = match.groups()
         tag = tag.lower()
-        if tag == "br":
+        if tag == "center" and not closing:
+            total += CENTER_BLOCK_HEIGHT
+        elif tag == "br":
             total += HTML_LINE_HEIGHTS[max(line, sizes[-1])]
             line = 0
         elif tag == "font" and closing:
