@@ -58,7 +58,8 @@ def estimated_height(node):
 
 def displayed_text(node):
     try:
-        text = nuke.runIn(node.fullName(), "__import__('autolabel').autolabel()")
+        with nuke.root():
+            text = nuke.runIn(node.fullName(), "__import__('autolabel').autolabel()")
     except Exception:
         text = None
     if not isinstance(text, str):
