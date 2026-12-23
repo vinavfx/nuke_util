@@ -429,34 +429,49 @@ def row_pitch(upper_height, lower_height, row_grid):
     return max(row_grid, upper_height / 2.0 + lower_height / 2.0 + TIGHT_GAP)
 
 
-def row_offsets(placement, row_grid):
+def horizontal_links(placement, children):
+    links = {}
+    for parent, items in children.items():
+        row = placement.rows.get(parent)
+        for index, child in items:
+            if index == STACK_INDEX or row is None:
+                continue
+            if placement.rows.get(child) == row:
+                columns = placement.columns[parent], placement.columns[child]
+                links.setdefault(row, []).append((min(columns), max(columns), 0.0))
+    return links
+
+
+def row_offsets(placement, children, row_grid):
     nodes_by_row = {}
     for key, row in placement.rows.items():
         nodes_by_row.setdefault(row, []).append(key)
+    links = horizontal_links(placement, children)
     first, last = min(nodes_by_row), max(nodes_by_row)
     offsets = {}
     previous = []
     for row in range(first, last + 1):
         offset = offsets[row - 1] + row_grid if row > first else 0.0
-        current = []
+        current = list(links.get(row, ()))
         for key in nodes_by_row.get(row, ()):
             width, height = node_size(key)
             column = placement.columns[key]
             left, right = column - width / 2.0, column + width / 2.0
+            current.append((left, right, height / 2.0))
+        for left, right, half in current:
             for upper_left, upper_right, bottom in previous:
                 if left < upper_right and upper_left < right:
-                    offset = max(offset, bottom + TIGHT_GAP + height / 2.0)
-            current.append((left, right, height / 2.0))
+                    offset = max(offset, bottom + TIGHT_GAP + half)
         offsets[row] = offset
         previous.extend((left, right, offset + half) for left, right, half in current)
     return offsets
 
 
-def resolve_centers(placement, anchor, row_grid):
+def resolve_centers(placement, children, anchor, row_grid):
     width, height = node_size(anchor)
     anchor_x = anchor.xpos() + width / 2.0
     anchor_y = anchor.ypos() + height / 2.0
-    offsets = row_offsets(placement, row_grid)
+    offsets = row_offsets(placement, children, row_grid)
     anchor_offset = offsets[placement.rows[anchor]]
     placement.origin = anchor_x - placement.columns[anchor]
     for row, offset in offsets.items():
@@ -633,7 +648,7 @@ def compute_placement(forest, hidden, grid):
     placement = place_trees(forest, children, step, pendant_nodes)
     anchor = main_output(forest)
     placement.anchor = anchor
-    resolve_centers(placement, anchor, ROW_UNIT)
+    resolve_centers(placement, children, anchor, ROW_UNIT)
     compact_hidden_dots(placement, step)
     collect_segments(placement, children)
     failed = place_pendants(placement, pendants, ROW_UNIT, step)

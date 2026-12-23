@@ -37,6 +37,14 @@ from .model import (
 
 MAX_MEMBERSHIP_ROUNDS = 8
 MAX_PUSHES_PER_NODE = 4
+LABEL_SIDE_MARGIN = 12
+TITLE_EM_WIDTH = 16.0
+DESCRIPTION_EM_WIDTH = 12.5
+UPPERCASE_WIDTH = 0.72
+LOWERCASE_WIDTH = 0.55
+DESCRIPTION_FONT = re.compile(
+    r"<font[^>]*size=[\"']?{}\b".format(DESCRIPTION_FONT_SIZE)
+)
 
 bounds_cache = {}
 
@@ -170,18 +178,47 @@ def formatted_label(text):
     return title + "\n" + LABEL_FONT.format(DESCRIPTION_FONT_SIZE, description)
 
 
+def text_width(text, em_width):
+    uppercase = sum(character.isupper() for character in text)
+    lowercase = len(text) - uppercase
+    return em_width * (uppercase * UPPERCASE_WIDTH + lowercase * LOWERCASE_WIDTH)
+
+
+def wrapped_line_count(line, width):
+    is_description = DESCRIPTION_FONT.search(line)
+    em_width = DESCRIPTION_EM_WIDTH if is_description else TITLE_EM_WIDTH
+    count = 1
+    current = ""
+    for word in re.sub(r"<[^>]*>", "", line).split():
+        candidate = (current + " " + word).strip()
+        if current and text_width(candidate, em_width) > width:
+            count += 1
+            candidate = word
+        current = candidate
+    return count
+
+
 @static
-def label_height(backdrop):
-    lines = formatted_label(backdrop["label"].value()).count("\n") + 1
+def label_text(backdrop):
+    return formatted_label(backdrop["label"].value())
+
+
+@static
+def label_height(label, backdrop_width):
+    width = backdrop_width - LABEL_SIDE_MARGIN
+    lines = sum(wrapped_line_count(line, width) for line in label.split("\n"))
     return BACKDROP_FONT_SIZE * lines
 
 
-def fitted_bounds(nodes, inner=(), header=BACKDROP_FONT_SIZE):
+def fitted_bounds(nodes, inner=(), label=""):
     bounds = [node_bounds(node) for node in nodes] + list(inner)
+    left = min(item[0] for item in bounds) - BACKDROP_PADDING
+    right = max(item[2] for item in bounds) + BACKDROP_PADDING
+    header = label_height(label, right - left)
     return (
-        min(item[0] for item in bounds) - BACKDROP_PADDING,
+        left,
         min(item[1] for item in bounds) - BACKDROP_PADDING - header,
-        max(item[2] for item in bounds) + BACKDROP_PADDING,
+        right,
         max(item[3] for item in bounds) + BACKDROP_PADDING,
     )
 
@@ -196,17 +233,17 @@ def total_overlap(bounds, placed):
     return sum(overlap_area(bounds, other) for other in placed)
 
 
-def without_overlap(nodes, placed, header):
+def without_overlap(nodes, placed, label):
     cluster = largest_cluster(nodes)
     while len(cluster) >= MIN_BACKDROP_NODES:
-        if not total_overlap(fitted_bounds(cluster, (), header), placed):
+        if not total_overlap(fitted_bounds(cluster, (), label), placed):
             return cluster
         candidates = [
             [node for node in cluster if node is not removed] for removed in cluster
         ]
         best = min(
             candidates,
-            key=lambda rest: total_overlap(fitted_bounds(rest, (), header), placed),
+            key=lambda rest: total_overlap(fitted_bounds(rest, (), label), placed),
         )
         cluster = largest_cluster(best)
     return []
@@ -231,20 +268,20 @@ def choose_clusters(records, avoid_overlap):
     for record, cluster in clusters:
         backdrop, nested, inner = record[0], record[2], record[3]
         others = [bounds for key, bounds in placed.items() if key not in nested]
-        header = label_height(backdrop)
+        label = label_text(backdrop)
         if avoid_overlap:
-            cluster = without_overlap(cluster, others, header)
+            cluster = without_overlap(cluster, others, label)
         if len(cluster) < MIN_BACKDROP_NODES:
             continue
         children = [placed[key] for key in inner if key in placed]
-        placed[backdrop] = fitted_bounds(cluster, children, header)
+        placed[backdrop] = fitted_bounds(cluster, children, label)
         chosen.append((backdrop, cluster, [key for key in inner if key in placed]))
     return chosen
 
 
 def fit_box(boxes, backdrop, cluster, inner):
     children = [boxes[key] for key in inner]
-    boxes[backdrop] = fitted_bounds(cluster, children, label_height(backdrop))
+    boxes[backdrop] = fitted_bounds(cluster, children, label_text(backdrop))
 
 
 def fit_boxes(chosen):
@@ -303,7 +340,8 @@ def find_conflict(chosen, boxes, conflicts, separate_boxes):
     for backdrop, _, _ in chosen:
         box = boxes[backdrop]
         left, top, right, bottom = expand(box, BACKDROP_MARGIN - 1)
-        content = content_bounds(box, label_height(backdrop))
+        header = label_height(label_text(backdrop), box[2] - box[0])
+        content = content_bounds(box, header)
         free, links = conflicts.free_nodes(backdrop)
         separate = conflicts.separate[backdrop] if separate_boxes else ()
         rects = [bounds_cache[node] for node in free]

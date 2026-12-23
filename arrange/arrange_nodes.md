@@ -35,7 +35,8 @@ por columnas incorporados ese día. No autoriza revertir esos cambios: cualquier
 - Respetar los anidados y apartar nodos ajenos cuando sea posible, desplazando sectores (unidos por enlaces visibles o virtuales) sin romper
   las alineaciones. Si los desplazamientos no convergen, descartarlos.
 - Unificar etiquetas al formato de la skill `workflow-to-gizmo` (título `size=3` y descripción opcional `size=1` en cursiva, Bitstream Vera
-  Sans), fuente 20, margen interior de 40 px más una línea de cabecera por línea de etiqueta y separación exterior de 30 px.
+  Sans), fuente 20, margen interior de 40 px más una línea de cabecera por línea de etiqueta (incluidas las partidas por el ancho del
+  backdrop) y separación exterior de 30 px.
 
 ## Relaciones y nodos sueltos
 
@@ -73,9 +74,9 @@ Desde este directorio: `python3 save_arrange_case.py /ruta/al/flujo.nk`. Para el
 
 ## Benchmark
 
-- `benchmark.nk` contiene un Group por flujo de referencia (`B01_…` a `B29_…`): DasGrain, Video y RefineRelighting (contenido del gizmo
+- `benchmark.nk` contiene un Group por flujo de referencia (`B01_…` a `B30_…`): DasGrain, Video y RefineRelighting (contenido del gizmo
   fuera de su Group original), scripts reales descargados de GitHub, versiones desordenadas, casos inventados y un flujo desordenado con
-  muchos gizmos ComfyUI y sus versiones Backup y Restored (`B29`).
+  muchos gizmos ComfyUI y sus versiones Backup y Restored (`B29`) y un flujo de mates con backdrops estrechos y títulos partidos (`B30`).
 - Ejecutar desde este directorio: `python3 benchmark.py [nombres]` (requiere `NUKE_EXECUTABLE` y `Xvfb`). Abre Nuke con interfaz en un
   display virtual, ordena el interior de cada Group y captura el Node Graph real antes y después. Guarda en `benchmark_output/` las imágenes
   `_before.png` y `_after.png`, `benchmark_after.nk`, `report.json` y `nuke.log`. `benchmark_capture.py` se ejecuta dentro de Nuke y

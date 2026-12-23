@@ -20768,3 +20768,815 @@ push $N9cd4950
   ypos 1996
  }
 end_group
+Group {
+ inputs 0
+ name B30_mattes_narrow_backdrops
+ xpos 0
+ ypos 240
+}
+ BackdropNode {
+  inputs 0
+  name BLUSA_BD
+  tile_color 0x8c5486ff
+  label "<font face=\"Bitstream Vera Sans\" size=3>BLUSA</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Separada de chaqueta y pantalón</i></font>"
+  note_font_size 20
+  xpos -630
+  ypos -1038
+  bdwidth 490
+  bdheight 268
+ }
+ BackdropNode {
+  inputs 0
+  name FIERROS_BD
+  tile_color 0x8c5486ff
+  label "<font face=\"Bitstream Vera Sans\" size=3>FIERROS</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Roto con seguimiento menos maderas y mujer</i></font>"
+  note_font_size 20
+  xpos 140
+  ypos -236
+  bdwidth 380
+  bdheight 280
+ }
+ BackdropNode {
+  inputs 0
+  name LLANTA_BD
+  tile_color 0x8c5486ff
+  label "<font face=\"Bitstream Vera Sans\" size=3>LLANTA</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Elipse animada</i></font>"
+  note_font_size 20
+  xpos -300
+  ypos -56
+  bdwidth 160
+  bdheight 190
+ }
+ BackdropNode {
+  inputs 0
+  name REFINADO_CHAQUETA_BD
+  tile_color 0x57908dff
+  label "<font face=\"Bitstream Vera Sans\" size=3>REFINADO CHAQUETA</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Borde contra blusa y pelo</i></font>"
+  note_font_size 20
+  xpos 140
+  ypos -925
+  bdwidth 160
+  bdheight 274
+ }
+ BackdropNode {
+  inputs 0
+  name REFINADO_MUJER_BD
+  tile_color 0x57908dff
+  label "<font face=\"Bitstream Vera Sans\" size=3>REFINADO MUJER</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>Contorno Alpha-Gen con núcleo sólido</i></font>"
+  note_font_size 20
+  xpos 140
+  ypos -1830
+  bdwidth 380
+  bdheight 460
+ }
+ BackdropNode {
+  inputs 0
+  name SEGMENTACIN_BD
+  tile_color 0x8c5486ff
+  label "<font face=\"Bitstream Vera Sans\" size=3>SEGMENTACIÓN</font>\n<font face=\"Bitstream Vera Sans\" size=1><i>SAM 3 por prenda, cabeza y cuello</i></font>"
+  note_font_size 20
+  xpos -410
+  ypos -1955
+  bdwidth 270
+  bdheight 335
+ }
+ Input {
+  inputs 0
+  name source
+  xpos -920
+  ypos -1150
+ }
+ set N16c0cd20 [stack 0]
+ Group {
+  name AreaHead
+  tile_color 0xb7a164ff
+  xpos 620
+  ypos -1892
+  hide_input true
+ }
+  Input {
+   inputs 0
+   name Image
+   xpos -40
+   ypos -403
+  }
+  Output {
+   name Output1
+   xpos -40
+   ypos -112
+  }
+  Input {
+   inputs 0
+   name Tracking
+   xpos -37
+   ypos -480
+   number 1
+  }
+ end_group
+ push $N16c0cd20
+ Group {
+  name AreaWoman
+  tile_color 0xb7a164ff
+  xpos 840
+  ypos -1892
+  hide_input true
+ }
+  Input {
+   inputs 0
+   name Image
+   xpos -40
+   ypos -403
+  }
+  Output {
+   name Output1
+   xpos -40
+   ypos -112
+  }
+  Input {
+   inputs 0
+   name Tracking
+   xpos -37
+   ypos -480
+   number 1
+  }
+ end_group
+ push $N16c0cd20
+ Roto {
+  output alpha
+  name rim_roto
+  xpos -260
+  ypos 24
+  hide_input true
+ }
+ Blur {
+  channels alpha
+  size 6
+  name rim_soft
+  xpos -260
+  ypos 62
+ }
+ push $N16c0cd20
+ Roto {
+  output alpha
+  name beams_roto
+  xpos 400
+  ypos -66
+  hide_input true
+ }
+ Blur {
+  channels alpha
+  size 8
+  name beams_soft
+  xpos 400
+  ypos -28
+ }
+ push $N16c0cd20
+ Roto {
+  output alpha
+  name occluders_roto
+  xpos 290
+  ypos -156
+  hide_input true
+ }
+ Blur {
+  channels alpha
+  size 4
+  name occluders_soft
+  xpos 290
+  ypos -118
+ }
+ MergeExpression {
+  inputs 2
+  name beams_visible
+  xpos 290
+  ypos -22
+ }
+ Read {
+  inputs 0
+  raw true
+  name neck_seg
+  xpos -370
+  ypos -1750
+ }
+ Read {
+  inputs 0
+  raw true
+  name head_seg
+  xpos -260
+  ypos -1875
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name head_neck
+  xpos -260
+  ypos -1715
+ }
+ set N1e5f6860 [stack 0]
+ Dot {
+  name Dot9
+  label "\[value input.name]"
+  xpos 324
+  ypos -1502
+  hide_input true
+ }
+ Read {
+  inputs 0
+  raw true
+  name woman_seg
+  xpos 620
+  ypos -1750
+ }
+ Read {
+  inputs 0
+  raw true
+  name pants_seg
+  xpos -810
+  ypos -1289
+ }
+ set N1d808ac0 [stack 0]
+ Dot {
+  name Dot6
+  label "\[value input.name]"
+  xpos 214
+  ypos -1015
+  hide_input true
+ }
+ Read {
+  inputs 0
+  raw true
+  name shirt_seg
+  xpos -480
+  ypos -1158
+ }
+ set N1d1b8250 [stack 0]
+ Dot {
+  name Dot5
+  label "\[value input.name]"
+  xpos 434
+  ypos -1093
+  hide_input true
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name clothes_seg
+  xpos 400
+  ypos -1019
+ }
+ Read {
+  inputs 0
+  raw true
+  name jacket_seg
+  xpos 400
+  ypos -694
+ }
+ set N1848faa0 [stack 0]
+ Dot {
+  name Dot4
+  label "\[value input.name]"
+  xpos 544
+  ypos -1093
+  hide_input true
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name body_seg
+  xpos 510
+  ypos -1019
+ }
+ set N1e618540 [stack 0]
+ Dot {
+  name Dot8
+  label "\[value input.name]"
+  xpos 434
+  ypos -1893
+  hide_input true
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name woman_a
+  xpos 400
+  ypos -1715
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name woman_all
+  xpos 400
+  ypos -1506
+ }
+ FilterErode {
+  channels alpha
+  size 22
+  name woman_core
+  xpos 400
+  ypos -1480
+ }
+ Blur {
+  channels alpha
+  size 8
+  name woman_core_soft
+  xpos 400
+  ypos -1442
+ }
+ set N1e658b30 [stack 0]
+ Read {
+  inputs 0
+  raw true
+  name woman_refined
+  xpos 180
+  ypos -1750
+ }
+ Grade {
+  channels alpha
+  name woman_grade
+  xpos 180
+  ypos -1576
+ }
+ Group {
+  name woman_restore
+  tile_color 0xb7a164ff
+  xpos 180
+  ypos -1532
+ }
+  Input {
+   inputs 0
+   name background
+   xpos 334
+   ypos 165
+   number 1
+  }
+  Input {
+   inputs 0
+   name Input
+   xpos 180
+   ypos -85
+  }
+  Output {
+   name Output1
+   xpos 180
+   ypos 212
+  }
+ end_group
+ Merge2 {
+  inputs 2
+  operation max
+  name woman_matte
+  xpos 180
+  ypos -1436
+ }
+ set N1e667170 [stack 0]
+ Dot {
+  name Dot17
+  label "\[value input.name]"
+  xpos 214
+  ypos -96
+  hide_input true
+ }
+ MergeExpression {
+  inputs 2
+  name beams_id
+  xpos 180
+  ypos -22
+ }
+ push $N1e667170
+ push $N1e5f6860
+ FilterErode {
+  channels alpha
+  size 22
+  name head_core
+  xpos -260
+  ypos -1576
+ }
+ Blur {
+  channels alpha
+  size 8
+  name head_core_soft
+  xpos -260
+  ypos -1538
+ }
+ Read {
+  inputs 0
+  raw true
+  name head_refined
+  xpos -40
+  ypos -1875
+ }
+ Grade {
+  channels alpha
+  name head_grade
+  xpos -40
+  ypos -1779
+ }
+ Group {
+  name head_restore
+  tile_color 0xb7a164ff
+  xpos -40
+  ypos -1741
+ }
+  Input {
+   inputs 0
+   name background
+   xpos 334
+   ypos 165
+   number 1
+  }
+  Input {
+   inputs 0
+   name Input
+   xpos 180
+   ypos -85
+  }
+  Output {
+   name Output1
+   xpos 180
+   ypos 212
+  }
+ end_group
+ Merge2 {
+  inputs 2
+  operation max
+  name head_matte
+  xpos -40
+  ypos -1532
+ }
+ set N1e692f20 [stack 0]
+ MergeExpression {
+  inputs 2
+  name body_matte
+  xpos -40
+  ypos -1436
+ }
+ set N1e6a4000 [stack 0]
+ push $N16c0cd20
+ Roto {
+  output alpha
+  name belly_roto
+  xpos -920
+  ypos -1089
+ }
+ Blur {
+  channels alpha
+  size 7
+  name belly_soft
+  xpos -920
+  ypos -1051
+ }
+ set N1e74add0 [stack 0]
+ Dot {
+  name Dot7
+  label "\[value input.name]"
+  xpos 654
+  ypos -832
+  hide_input true
+ }
+ push $N1e618540
+ FilterErode {
+  channels alpha
+  size -14
+  name body_grow
+  xpos 510
+  ypos -958
+ }
+ Blur {
+  channels alpha
+  size 10
+  name body_zone_soft
+  xpos 510
+  ypos -920
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name body_zone
+  xpos 510
+  ypos -836
+ }
+ set N1f8ccf40 [stack 0]
+ MergeExpression {
+  inputs 2
+  name body_limited
+  xpos -40
+  ypos -836
+ }
+ set N1f8de060 [stack 0]
+ Dot {
+  name Dot16
+  label "\[value input.name]"
+  xpos -336
+  ypos -146
+  hide_input true
+ }
+ push $N1d1b8250
+ Blur {
+  channels alpha
+  size 3
+  name shirt_core
+  xpos -260
+  ypos -842
+  hide_input true
+ }
+ push $N1d1b8250
+ FilterErode {
+  channels alpha
+  size -5
+  name shirt_grow
+  xpos -480
+  ypos -958
+ }
+ Blur {
+  channels alpha
+  size 4
+  name shirt_zone
+  xpos -480
+  ypos -920
+ }
+ Read {
+  inputs 0
+  raw true
+  name jacket_refined
+  xpos 180
+  ypos -845
+ }
+ Grade {
+  channels alpha
+  name jacket_grade
+  xpos 180
+  ypos -749
+ }
+ Group {
+  name jacket_restore
+  tile_color 0xb7a164ff
+  xpos 180
+  ypos -711
+ }
+  Input {
+   inputs 0
+   name background
+   xpos 334
+   ypos 165
+   number 1
+  }
+  Input {
+   inputs 0
+   name Input
+   xpos 180
+   ypos -85
+  }
+  Output {
+   name Output1
+   xpos 180
+   ypos 212
+  }
+ end_group
+ set N1e5585a0 [stack 0]
+ Dot {
+  name Dot2
+  label "\[value input.name]"
+  xpos -336
+  ypos -1092
+  hide_input true
+ }
+ MergeExpression {
+  inputs 2
+  name shirt_edge
+  xpos -370
+  ypos -914
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name shirt_solid
+  xpos -370
+  ypos -836
+ }
+ push $N16c0cd20
+ Expression {
+  name dark_key
+  xpos -1030
+  ypos -914
+  hide_input true
+ }
+ push $N1e74add0
+ MergeExpression {
+  inputs 2
+  name trousers_inner
+  xpos -920
+  ypos -914
+ }
+ push $N1d808ac0
+ FilterErode {
+  channels alpha
+  size -5
+  name pants_grow
+  xpos -810
+  ypos -1193
+ }
+ Blur {
+  channels alpha
+  size 4
+  name pants_zone
+  xpos -810
+  ypos -1155
+ }
+ Merge2 {
+  inputs 2
+  operation max
+  name pants_zone_all
+  xpos -810
+  ypos -914
+ }
+ push $N1e5585a0
+ Dot {
+  name Dot1
+  label "\[value input.name]"
+  xpos -556
+  ypos -1092
+  hide_input true
+ }
+ MergeExpression {
+  inputs 2
+  name pants_share
+  xpos -590
+  ypos -914
+ }
+ set N1f97e2d0 [stack 0]
+ MergeExpression {
+  inputs 2
+  name shirt_share
+  xpos -590
+  ypos -836
+ }
+ set N1f98cfd0 [stack 0]
+ Dot {
+  name Dot15
+  label "\[value input.name]"
+  xpos -226
+  ypos -224
+  hide_input true
+ }
+ MergeExpression {
+  inputs 2
+  name shirt_id
+  xpos -260
+  ypos -150
+ }
+ push $N1e658b30
+ Dot {
+  name Dot14
+  label "\[value input.name]"
+  xpos -556
+  ypos -406
+  hide_input true
+ }
+ push $N1f8ccf40
+ Dot {
+  name Dot13
+  label "\[value input.name]"
+  xpos -446
+  ypos -484
+  hide_input true
+ }
+ MergeExpression {
+  inputs 2
+  name hair_gap_zone
+  xpos -480
+  ypos -410
+ }
+ push $N1e6a4000
+ Dot {
+  name Dot12
+  label "\[value input.name]"
+  xpos -336
+  ypos -484
+  hide_input true
+ }
+ MergeExpression {
+  inputs 2
+  name hair_gap_fill
+  xpos -370
+  ypos -410
+ }
+ push $N1e692f20
+ Dot {
+  name Dot11
+  label "\[value input.name]"
+  xpos -226
+  ypos -484
+  hide_input true
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  name head_id
+  xpos -260
+  ypos -410
+ }
+ push $N1f8de060
+ push $N1f97e2d0
+ Dot {
+  name Dot3
+  label "\[value input.name]"
+  xpos -666
+  ypos -707
+  hide_input true
+ }
+ push $N1f98cfd0
+ Merge2 {
+  inputs 2
+  operation plus
+  name not_jacket
+  xpos -590
+  ypos -711
+ }
+ MergeExpression {
+  inputs 2
+  name jacket_id
+  xpos -40
+  ypos -711
+ }
+ set N1f9abe80 [stack 0]
+ Dot {
+  name Dot10
+  label "\[value input.name]"
+  xpos 214
+  ypos -484
+  hide_input true
+ }
+ push $N1f9abe80
+ push $N1848faa0
+ Blur {
+  channels alpha
+  size 3
+  name jacket_core
+  xpos 400
+  ypos -598
+ }
+ push $N1e5585a0
+ Merge2 {
+  inputs 2
+  operation max
+  name jacket_evidence
+  xpos 180
+  ypos -592
+ }
+ MergeExpression {
+  inputs 2
+  name not_jacket_spill
+  xpos -40
+  ypos -592
+ }
+ Expression {
+  name spill_low_zone
+  xpos -40
+  ypos -566
+ }
+ MergeExpression {
+  inputs 2
+  name jacket_final
+  xpos -40
+  ypos -488
+ }
+ MergeExpression {
+  inputs 2
+  name id_head_jacket
+  xpos -40
+  ypos -410
+ }
+ MergeExpression {
+  inputs 2
+  name id_woman
+  xpos -40
+  ypos -150
+ }
+ Expression {
+  name bottom_edge
+  xpos -40
+  ypos -112
+ }
+ MergeExpression {
+  inputs 2
+  name id_beams
+  xpos -40
+  ypos -22
+ }
+ MergeExpression {
+  inputs 2
+  name id_matte
+  xpos -40
+  ypos 68
+ }
+ Output {
+  name Output1
+  xpos -40
+  ypos 94
+ }
+ Viewer {
+  name Viewer1
+  xpos -40
+  ypos 120
+ }
+end_group
