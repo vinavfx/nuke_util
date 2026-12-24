@@ -5484,7 +5484,6 @@ Group {
  addUserKnob {26 ""}
  addUserKnob {4 fallOff M {linear smooth smooth0 smooth1 "" "" "" ""}}
  fallOff smooth0
- addUserKnob {41 value l gamma T Gamma1.value}
 }
  Input {
   inputs 0
@@ -5971,7 +5970,6 @@ Group {
  addUserKnob {26 "" l "<b><u>Light Flare</u></b>"}
  addUserKnob {20 LightFlareLumaKey l "Light Flare Luma Key" n 1}
  LightFlareLumaKey 0
- addUserKnob {41 range l "Luma Key Range " T Keyer2.range}
  addUserKnob {20 endGroup n -1}
  addUserKnob {7 WrapFlare_amount l Amount}
  WrapFlare_amount 0.07
@@ -5992,7 +5990,6 @@ Group {
  addUserKnob {18 ColorBleedMult l Mult R 0 2}
  ColorBleedMult 1
  addUserKnob {26 bgWashText l "<b><u>BG Wash</u></b>"}
- addUserKnob {41 bgWash T Merge17.mix}
  addUserKnob {6 pblacks l "Preserve Blacks" +STARTLINE}
  pblacks true
  addUserKnob {26 ""}
@@ -8507,7 +8504,7 @@ Group {
  addUserKnob {7 shininess R 2 100}
  shininess 10
 addUserKnob {20 Info}
-addUserKnob {22 documentation l " Documentation / Feedback " T "import webbrowser\nwebbrowser.open(/'http://opennuke.github.io/relight_nk/')" +STARTLINE}
+addUserKnob {22 documentation l " Documentation / Feedback " T "import webbrowser\nwebbrowser.open('http://opennuke.github.io/relight_nk/')" +STARTLINE}
 addUserKnob {26 ""}
 addUserKnob {26 version l version: T 1.4}
 addUserKnob {26 created l created: T "23/10/2010 by <a href=\\'http://www.nukepedia.com/gizmos/other/relight'> Michael Garrett.</a>"}
@@ -10090,9 +10087,6 @@ set N920f36d0 [stack 0]
   name Crop1
   xpos 2432
   ypos -154
-  addUserKnob {20 User}
-  addUserKnob {22 cropToBbox l "Crop to Bounding Box" -STARTLINE T codeBBox()}
-  addUserKnob {22 cropToBbox_1 l "Crop to Bounding Box" -STARTLINE T codeBBox()}
  }
  Blur {
   channels rgb
@@ -14419,7 +14413,6 @@ Group {
  addUserKnob {26 ""}
  addUserKnob {4 fallOff M {linear smooth smooth0 smooth1 "" "" "" ""}}
  fallOff smooth0
- addUserKnob {41 value l gamma T Gamma1.value}
 }
  Input {
   inputs 0
@@ -14906,7 +14899,6 @@ Group {
  addUserKnob {26 "" l "<b><u>Light Flare</u></b>"}
  addUserKnob {20 LightFlareLumaKey l "Light Flare Luma Key" n 1}
  LightFlareLumaKey 0
- addUserKnob {41 range l "Luma Key Range " T Keyer2.range}
  addUserKnob {20 endGroup n -1}
  addUserKnob {7 WrapFlare_amount l Amount}
  WrapFlare_amount 0.07
@@ -14927,7 +14919,6 @@ Group {
  addUserKnob {18 ColorBleedMult l Mult R 0 2}
  ColorBleedMult 1
  addUserKnob {26 bgWashText l "<b><u>BG Wash</u></b>"}
- addUserKnob {41 bgWash T Merge17.mix}
  addUserKnob {6 pblacks l "Preserve Blacks" +STARTLINE}
  pblacks true
  addUserKnob {26 ""}
