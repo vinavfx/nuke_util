@@ -8725,8 +8725,6 @@ push 0
   addUserKnob {20 User}
   addUserKnob {3 frameHold}
   frameHold {{frame i}}
-  addUserKnob {3 doThis}
-  doThis {{"\[python exrCam()]" i}}
  }
  Expression {
   temp_name0 R
