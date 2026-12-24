@@ -831,8 +831,8 @@ set Nebcb380 [stack 0]
   ypos 2102
   disable {{!parent.scatter}}
   addUserKnob {20 User}
-  addUserKnob {41 useGPUIfAvailable l "Use GPU if available" T VoroNoise.useGPUIfAvailable}
-  addUserKnob {41 vectorize l "Vectorize on CPU" -STARTLINE T VoroNoise.vectorize}
+  addUserKnob {6 useGPUIfAvailable l "Use GPU if available" +STARTLINE}
+  useGPUIfAvailable true
   addUserKnob {15 box}
   box {{parent.box x1004 0 x1036 -75} {parent.box x1004 100 x1036 120} {parent.box x1004 496 x1036 325} {parent.box x1004 916 x1036 320}}
   addUserKnob {3 sample_frame l "sample frame"}
@@ -847,7 +847,6 @@ set Nebcb380 [stack 0]
   amplitude {{parent.amplitude}}
   addUserKnob {7 frequency R 0 100}
   frequency {{parent.frequency}}
-  addUserKnob {41 VoroNoise_Seed l Seed T VoroNoise.VoroNoise_Seed}
  }
   Input {
    inputs 0
@@ -16010,8 +16009,8 @@ set Nebcb380 [stack 0]
   ypos 2700
   disable {{!parent.scatter}}
   addUserKnob {20 User}
-  addUserKnob {41 useGPUIfAvailable l "Use GPU if available" T VoroNoise.useGPUIfAvailable}
-  addUserKnob {41 vectorize l "Vectorize on CPU" -STARTLINE T VoroNoise.vectorize}
+  addUserKnob {6 useGPUIfAvailable l "Use GPU if available" +STARTLINE}
+  useGPUIfAvailable true
   addUserKnob {15 box}
   box {{parent.box x1004 0 x1036 -75} {parent.box x1004 100 x1036 120} {parent.box x1004 496 x1036 325} {parent.box x1004 916 x1036 320}}
   addUserKnob {3 sample_frame l "sample frame"}
@@ -16026,7 +16025,6 @@ set Nebcb380 [stack 0]
   amplitude {{parent.amplitude}}
   addUserKnob {7 frequency R 0 100}
   frequency {{parent.frequency}}
-  addUserKnob {41 VoroNoise_Seed l Seed T VoroNoise.VoroNoise_Seed}
  }
   Input {
    inputs 0
