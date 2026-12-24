@@ -154,6 +154,15 @@ def duplicate_nodes(source_nodes, posx=0, posy=0, center_x_from_node="NoOp"):
     return new_nodes
 
 
+def set_knob_text(knob, text):
+    is_scalar = isinstance(knob.value(), (bool, int, float))
+    is_expression = "(" in text or (is_scalar and " " in text.strip())
+    if isinstance(knob, nuke.Array_Knob) and "{" not in text and is_expression:
+        knob.setExpression(text)
+    else:
+        knob.fromScript(text)
+
+
 def add_keyframe(knob, value, frame, dimension=0, interpolation=nuke.HORIZONTAL):
     knob.setAnimated()
     knob.setValueAt(value, frame, dimension)
